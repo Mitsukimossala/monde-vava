@@ -99,7 +99,7 @@ const now=new Date(),start=new Date(2026,6,20);$('days').textContent=Math.floor(
 let n=new Date(now.getFullYear(),now.getMonth(),20);if(now.getDate()>=20)n=new Date(now.getFullYear(),now.getMonth()+1,20);
 const mo=(n.getFullYear()-2026)*12+n.getMonth()-6,dd=Math.ceil((n-now)/864e5);$('next').textContent=`Nos ${mo} mois dans ${dd} jour${dd>1?'s':''} 🎉`;
 $('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gift" href="${g.l}" target="_blank" rel="noopener"><img src="${P[g.ph]}"><span class="ge">${g.e}</span><div><b>${g.t}</b>${g.d}</div></a>`).join('');
-$('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
+$('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.img&&D.mlp?`<img src="${D.mlp[x.img]}" style="height:56px">`:x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
 $('tl').innerHTML=C.dates.map(x=>`<div><small>${x.d}</small><br>${x.t}</div>`).join('');
 $('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
 const u=JSON.parse(localStorage.vbons||'[]');$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
@@ -185,9 +185,9 @@ const jump=e=>{if(e)e.preventDefault();if(y>=170)vy=-11};c.addEventListener('tou
 x.clearRect(0,0,360,240);x.fillStyle='#7fe0b0';x.fillRect(0,230,360,10);x.font='14px Fredoka';x.fillStyle='#5b2a6e';x.fillText(sc,320,20);
 for(const o of O){o.x-=sp;x.font=o.h+12+'px serif';x.fillText('☁️',o.x,230)}O=O.filter(o=>o.x>-50);x.drawImage(im,20,y-10,60,60);
 if(O.some(o=>o.x<62&&o.x+o.w>34&&y+45>230-o.h)){c.dead=1;endG('nuages',sc,sc+' points ☁️');return}$('ghud').textContent='Tape pour sauter ☁️ '+sc;requestAnimationFrame(f)})()}
-window.G_memo=function(){const E=['🍎','⭐','🌈','🎀','🌸','🧁'];const D=[...E,...E].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+window.G_memo=function(){const M=D.mlp||{};const E=Object.keys(M).length>=6?Object.keys(M).slice(0,6):['🍎','⭐','🌈','🎀','🌸','🧁'];const face=e=>M[e]?`<img src="${M[e]}" style="width:90%;height:90%;object-fit:contain">`:e;const D=[...E,...E].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
 $('gm').innerHTML='<div class="mood" id="ghud">Trouve les paires 🃏</div><div class="ggrid" style="grid-template-columns:repeat(4,1fr)">'+D.map((e,i)=>`<button class="gcard" data-i="${i}">🦄</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
-const B=[...$('gm').querySelectorAll('.gcard')];B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('f'))return;b.classList.add('f');b.textContent=D[i];open.push(i);
+const B=[...$('gm').querySelectorAll('.gcard')];B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('f'))return;b.classList.add('f');b.innerHTML=face(D[i]);open.push(i);
 if(open.length==2){moves++;const[a,c]=open;open=[];if(D[a]==D[c]){found++;if(found==6){const sc=Math.max(1,30-moves);setTimeout(()=>endG('memo',sc,'Gagné en '+moves+' coups 🃏'),500)}}else{lock=true;setTimeout(()=>{[a,c].forEach(j=>{B[j].classList.remove('f');B[j].textContent='🦄'});lock=false},800)}}$('ghud').textContent=`Coups : ${moves} · Paires : ${found}/6`})}
 
 function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
