@@ -50,6 +50,10 @@ section{max-width:560px;margin:0 auto;padding:10px 14px 6px}h2{text-align:center
 .st .bar{margin:0;height:14px}.st .bar i.low{background:#e0457b}
 .acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.acts button{font:600 .8rem Fredoka;border:none;border-radius:16px;background:#fff;padding:10px 2px;box-shadow:0 4px 10px #b48cff33;color:#5b2a6e}.acts button span{display:block;font-size:1.6rem}
 .mood{font:600 1.5rem Caveat;margin:4px 0}
+#gm{position:fixed;inset:0;z-index:20;background:linear-gradient(170deg,#ffd6ec,#cfe8ff);display:flex;flex-direction:column;align-items:center;padding:14px;overflow:auto}
+#gm canvas{background:linear-gradient(#bfe6ff,#fff);border-radius:18px;touch-action:none;max-width:100%;box-shadow:0 6px 16px #b48cff44}
+.ggrid{display:grid;gap:8px;width:min(360px,94vw)}.gcard{aspect-ratio:1;border-radius:14px;border:none;font-size:2rem;background:linear-gradient(135deg,#ff7eb6,#b48cff);color:#fff;box-shadow:0 4px 10px #0002}
+.gcard.f{background:#fff}.bush{aspect-ratio:1;border:none;border-radius:50%;background:radial-gradient(#7fe0b0,#3fbf7f);font-size:2.4rem;box-shadow:0 5px 10px #0002}
 footer{text-align:center;padding:20px 0 50px}
 .fx{position:fixed;pointer-events:none;z-index:0;animation:fall linear infinite;top:-30px}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>
@@ -60,8 +64,8 @@ footer{text-align:center;padding:20px 0 50px}
 <div id="nameit" class="hide"><div id="newpony"></div><p>C'est une petite ponette toute rose, comme Pinkie Pie 🎈 ! Comment tu l'appelles ?</p><input id="pname" placeholder="Son prénom" style="font:600 1.2rem Fredoka;text-align:center;border:3px solid #ffb3d9;border-radius:99px;padding:10px 18px;width:220px"><br><button class="btn" onclick="nameP()">C'est son nom 💖</button></div></div>
 <div id="pet" class="scr hide"><h1 class="rb" id="ptitle" onclick="renameP()" style="cursor:pointer"></h1><button class="btn w" style="margin-top:0;padding:6px 14px;font-size:.85rem" onclick="renameP()">✏️ Changer son nom</button><div id="pimg"></div><p class="mood" id="mood"></p><div class="stats" id="stats"></div><div class="acts">
 <button onclick="act('faim')"><span>🍓</span>Manger</button><button onclick="act('sommeil')"><span>😴</span>Dodo</button><button onclick="act('joie')"><span>🤗</span>Câlin</button><button onclick="act('proprete')"><span>🫧</span>Bain</button><button onclick="act('jeu')"><span>🎀</span>Jouer</button></div>
-<button class="btn w" onclick="dress()">👗 Habiller</button><div class="q hide" id="dressbox" style="margin-top:10px"></div><br><button class="btn" onclick="goHub()">Voir mon monde 🌈</button></div>
-<div id="app" class="hide">
+<button class="btn w" onclick="dress()">👗 Habiller</button> <button class="btn w" onclick="games()">🎮 Jeux</button><div class="q hide" id="dressbox" style="margin-top:10px"></div><br><button class="btn" onclick="goHub()">Voir mon monde 🌈</button></div>
+<div id="gm" class="hide"></div><div id="app" class="hide">
 <nav><a href="#" onclick="goPet();return false">🦄 Mon poney</a><a href="#toi">💖 Toi</a><a href="#cadeaux">🎁 Mes cadeaux</a><a href="#aimes">🦄 Ce que t'aimes</a><a href="#nous">📅 Nous</a><a href="#photomaton">📸 Photomaton</a><a href="#bons">🎟️ Bons</a><a href="#mots">💌 Petits mots</a></nav>
 <header id="toi"><h1 class="rb">Le monde de Vava</h1><img class="duo" id="duo"><div class="count">Ensemble depuis<br><b class="rb" id="days"></b> jours 💖<div class="small" id="next"></div></div><p class="acc" id="acc"></p></header>
 <section id="cadeaux"><h2 class="rb">🎁 Mes cadeaux pour toi</h2><div class="gifts" id="gifts"></div></section>
@@ -155,6 +159,37 @@ const BODY=['#ffb3d9','#c9b6ff','#bfe6ff','#c9f7dc','#fff3a8','#ffffff'],LEGS={'
 function dress(){const p=JSON.parse(localStorage.vpony),L=p.look||{};const sw=(arr,k)=>arr.map(c=>`<span onclick="setLook('${k}','${c}')" style="display:inline-block;width:34px;height:34px;border-radius:50%;margin:4px;background:${c};border:3px solid ${L[k]==c?'#5b2a6e':'#fff'};box-shadow:0 2px 6px #0002"></span>`).join('');
 $('dressbox').innerHTML=`<b>Corps</b><br>${sw(BODY,'body')}<br><b>Crinière et queue</b><br>${sw(MANE,'mane')}<br><b>Accessoire</b><br>`+['aucun',...Object.keys(ACC)].map(a=>`<button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${(L.acc||'aucun')==a?'border-color:#5b2a6e':''}" onclick="setLook('acc','${a}')">${{aucun:'❌ Rien',nœud:'🎀 Nœud',chapeau:'🤠 Chapeau',noël:'🎅 Bonnet de Noël',couronne:'👑 Couronne',lunettes:'👓 Lunettes',écharpe:'🧣 Écharpe'}[a]}</button>`).join('');$('dressbox').classList.toggle('hide')}
 function setLook(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};if(k=='acc'&&v=='aucun')delete p.look.acc;else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];localStorage.vpony=JSON.stringify(p);drawPet();$('dressbox').classList.add('hide');dress()}
+
+// ---- mini-jeux ----
+const GN={pommes:'🍎 Attrape les pommes',cache:'🌳 Cache-cache',nuages:'☁️ Saute les nuages',memo:'🃏 Memory'};
+function best(k){return +(localStorage['vbest_'+k]||0)}
+function games(){const g=$('gm');g.classList.remove('hide');g.innerHTML='<h1 class="rb">Jouer avec elle 🎮</h1>'+Object.entries(GN).map(([k,t])=>`<button class="btn" style="width:min(320px,90vw)" onclick="G_${k}()">${t}<br><small>Record : ${best(k)}</small></button>`).join('')+'<br><button class="btn w" onclick="closeG()">Retour</button>'}
+function closeG(){$('gm').classList.add('hide');$('gm').innerHTML='';drawPet()}
+function endG(k,score,txt){const p=load();p.s.jeu=Math.min(100,p.s.jeu+25);p.s.joie=Math.min(100,p.s.joie+10);localStorage.vpony=JSON.stringify(p);
+const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
+function ponyImg(){const p=JSON.parse(localStorage.vpony),i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));return i}
+function cv(w,h){$('gm').innerHTML='<div class="mood" id="ghud"></div>';const c=document.createElement('canvas');const W=Math.min(360,innerWidth-28);c.width=w;c.height=h;c.style.width=W+'px';c.style.height=(W*h/w)+'px';$('gm').appendChild(c);
+const q=document.createElement('button');q.className='btn w';q.textContent='Quitter';q.onclick=()=>{c.dead=1;games()};$('gm').appendChild(q);return c}
+window.G_pommes=function(){const c=cv(360,480),x=c.getContext('2d'),im=ponyImg();let px=180,sc=0,miss=0,A=[],t=0;
+const mv=e=>{const r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;px=cx/r.width*360;e.preventDefault()};c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchstart',mv,{passive:false});c.addEventListener('mousemove',mv);
+(function f(){if(c.dead)return;t++;if(t%Math.max(18,45-sc)==0)A.push({x:20+Math.random()*320,y:-20,v:2+Math.random()*1.5+sc/15,g:Math.random()<.1});x.clearRect(0,0,360,480);
+x.font='30px serif';for(const a of A){a.y+=a.v;x.fillText(a.g?'🍏':'🍎',a.x-15,a.y)}x.drawImage(im,px-50,380,100,100);
+A=A.filter(a=>{if(a.y>380&&a.y<440&&Math.abs(a.x-px)<45){sc+=a.g?3:1;return false}if(a.y>490){miss++;return false}return true});
+$('ghud').textContent=`🍎 ${sc} · ${'❤️'.repeat(Math.max(0,3-miss))}`;if(miss>=3){c.dead=1;endG('pommes',sc,sc+' pommes attrapées 🍎');return}requestAnimationFrame(f)})()}
+window.G_cache=function(){let round=0,sc=0;const go=()=>{if(round>=5){endG('cache',sc,sc+'/5 trouvée'+(sc>1?'s':'')+' 🌳');return}round++;const h=Math.floor(Math.random()*9);let tries=2;
+$('gm').innerHTML=`<div class="mood">Manche ${round}/5 · Où elle se cache ? (${tries} essais)</div><div class="ggrid" style="grid-template-columns:repeat(3,1fr)">`+Array.from({length:9},(_,i)=>`<button class="bush" data-i="${i}">🌳</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
+$('gm').querySelectorAll('.bush').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==h){const p=JSON.parse(localStorage.vpony);b.innerHTML=`<div style="width:100%">${ponySVG('heureux',false,p.look)}</div>`;b.style.background='#fff';sc++;setTimeout(go,900)}else{b.textContent='🍂';b.disabled=true;tries--;if(tries<=0){$('gm').querySelectorAll('.bush')[h].textContent='🦄';setTimeout(go,900)}else $('gm').querySelector('.mood').textContent=`Manche ${round}/5 · Raté ! encore ${tries} essai`}})};go()}
+window.G_nuages=function(){const c=cv(360,240),x=c.getContext('2d'),im=ponyImg();let y=170,vy=0,O=[],t=0,sc=0,sp=4;
+const jump=e=>{if(e)e.preventDefault();if(y>=170)vy=-11};c.addEventListener('touchstart',jump,{passive:false});c.addEventListener('mousedown',jump);
+(function f(){if(c.dead)return;t++;sc=Math.floor(t/6);sp=4+t/600;vy+=.6;y=Math.min(170,y+vy);if(t%Math.max(45,95-Math.floor(t/120))==0||(O.length==0&&t>40))O.push({x:380,w:28+Math.random()*18,h:20+Math.random()*22});
+x.clearRect(0,0,360,240);x.fillStyle='#7fe0b0';x.fillRect(0,230,360,10);x.font='14px Fredoka';x.fillStyle='#5b2a6e';x.fillText(sc,320,20);
+for(const o of O){o.x-=sp;x.font=o.h+12+'px serif';x.fillText('☁️',o.x,230)}O=O.filter(o=>o.x>-50);x.drawImage(im,20,y-10,60,60);
+if(O.some(o=>o.x<62&&o.x+o.w>34&&y+45>230-o.h)){c.dead=1;endG('nuages',sc,sc+' points ☁️');return}$('ghud').textContent='Tape pour sauter ☁️ '+sc;requestAnimationFrame(f)})()}
+window.G_memo=function(){const E=['🍎','⭐','🌈','🎀','🌸','🧁'];const D=[...E,...E].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+$('gm').innerHTML='<div class="mood" id="ghud">Trouve les paires 🃏</div><div class="ggrid" style="grid-template-columns:repeat(4,1fr)">'+D.map((e,i)=>`<button class="gcard" data-i="${i}">🦄</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
+const B=[...$('gm').querySelectorAll('.gcard')];B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('f'))return;b.classList.add('f');b.textContent=D[i];open.push(i);
+if(open.length==2){moves++;const[a,c]=open;open=[];if(D[a]==D[c]){found++;if(found==6){const sc=Math.max(1,30-moves);setTimeout(()=>endG('memo',sc,'Gagné en '+moves+' coups 🃏'),500)}}else{lock=true;setTimeout(()=>{[a,c].forEach(j=>{B[j].classList.remove('f');B[j].textContent='🦄'});lock=false},800)}}$('ghud').textContent=`Coups : ${moves} · Paires : ${found}/6`})}
+
 function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
 function goPet(){['quiz','hatch','app'].forEach(x=>$(x).classList.add('hide'));$('pet').classList.remove('hide');scrollTo(0,0);drawPet()}
 function goHub(){$('pet').classList.add('hide');$('app').classList.remove('hide');if(!$('loves').innerHTML)show0();scrollTo(0,0)}
