@@ -1,0 +1,181 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>💖 Le monde de Vava</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Fredoka,system-ui,sans-serif;color:#5b2a6e;min-height:100vh;overflow-x:hidden;
+background:linear-gradient(170deg,#ffd6ec 0%,#e9d5ff 30%,#cfe8ff 55%,#d7fbe8 78%,#fff3c4 100%);background-attachment:fixed}
+.rb{background:linear-gradient(90deg,#ff7eb6,#ffb36b,#e8c600,#3fbf7f,#4aa8f0,#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hide{display:none!important}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:5}
+#gate h1{font-size:2.2rem;margin:0 0 6px}#gate input{font:600 1.4rem Fredoka;text-align:center;border:3px solid #ffb3d9;border-radius:99px;padding:12px 20px;width:200px;outline:none;color:#5b2a6e;background:#fff}
+.btn{margin-top:12px;font:700 1.05rem Fredoka;color:#fff;border:none;border-radius:99px;padding:12px 26px;background:linear-gradient(90deg,#ff7eb6,#b48cff);box-shadow:0 6px 16px #b48cff66;cursor:pointer}
+.btn.w{background:#fff;color:#b04a9a;box-shadow:0 4px 10px #0001}
+#err{color:#e0457b;height:1.2em;margin-top:8px}
+nav{position:sticky;top:0;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#ffffffaa;backdrop-filter:blur(8px)}
+nav a{flex:0 0 auto;text-decoration:none;color:#5b2a6e;background:#fff;border-radius:99px;padding:7px 13px;font-weight:600;font-size:.92rem}
+header{text-align:center;padding:22px 12px 0}header h1{font-size:2.4rem;margin:0}
+.duo{width:min(300px,80vw);display:block;margin:8px auto -6px;filter:drop-shadow(0 10px 14px #b48cff55)}
+.count{display:inline-block;background:#fff;border-radius:20px;padding:10px 18px;margin-top:6px;box-shadow:0 6px 14px #0001}
+.count b{font-size:2rem}
+section{max-width:560px;margin:0 auto;padding:10px 14px 6px}h2{text-align:center;font-size:1.7rem;margin:26px 0 10px}
+.loves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.love{background:#fff;border-radius:20px;padding:12px;box-shadow:0 5px 12px #b48cff33;text-decoration:none;color:inherit}
+.love .e{font-size:1.8rem}.love b{display:block;margin:2px 0}.love span{font-size:.9rem;opacity:.85}
+.tl{border-left:4px dashed #ffb3d9;margin-left:12px;padding-left:16px}.tl div{background:#fff;border-radius:16px;padding:9px 13px;margin:0 0 10px;position:relative}
+.tl div::before{content:"💖";position:absolute;left:-30px;top:8px}.tl small{color:#b04a9a;font-weight:700}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:12px 6px 22px;scroll-snap-type:x mandatory}
+.pol{flex:0 0 160px;background:#fff;padding:8px 8px 14px;border-radius:6px;box-shadow:0 8px 16px #0002;scroll-snap-align:center}
+.pol:nth-child(odd){transform:rotate(-3deg)}.pol:nth-child(even){transform:rotate(3deg)}.pol img{width:100%;height:190px;object-fit:cover;border-radius:3px}
+.bons{display:grid;gap:10px}.bon{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:3px dashed #ffb3d9;border-radius:18px;padding:12px 14px}
+.bon button{font:700 .9rem Fredoka;border:none;border-radius:99px;padding:8px 14px;background:#ff7eb6;color:#fff}.bon.used{opacity:.5}.bon.used button{background:#aaa}
+.mot{white-space:pre-line;background:#fff;border-radius:24px;padding:22px;text-align:center;font:600 1.6rem Caveat;min-height:110px;display:flex;align-items:center;justify-content:center}
+.pb{background:#fff;border-radius:24px;padding:14px;text-align:center}
+.stage{position:relative;width:100%;max-width:360px;margin:10px auto;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#2b1636}
+.stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage .ghost{position:absolute;top:0;bottom:0;width:50%;object-fit:cover;opacity:.55}
+.stage .line{position:absolute;top:0;bottom:0;left:50%;border-left:3px dashed #fff}
+.stage .dim{position:absolute;top:0;bottom:0;width:50%;background:#2b1636cc}
+.cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 5rem Fredoka;color:#fff;text-shadow:0 4px 12px #0008}
+#out{max-width:220px;width:60%;border-radius:8px;box-shadow:0 8px 16px #0003;margin:10px auto;display:block}
+.small{font-size:.92rem;opacity:.85}
+.acc{white-space:pre-line;font:600 1.45rem Caveat;max-width:440px;margin:14px auto 0}.gifts{display:grid;gap:12px}.gift{position:relative;display:block;height:120px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 8px 18px #b48cff55;border:3px solid #fff}.gift img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gift::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#5b2a6ecc,#ff7eb655)}.gift div{position:absolute;z-index:1;left:16px;bottom:12px;right:16px;text-shadow:0 2px 6px #0006}.gift b{font-size:1.3rem;display:block}.gift .ge{position:absolute;z-index:1;right:14px;top:8px;font-size:2rem}
+.scr{max-width:480px;margin:0 auto;padding:24px 16px 40px;text-align:center;position:relative;z-index:2}
+.q{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 18px #b48cff44}.q h3{font-size:1.35rem;margin:6px 0 14px}
+.opt{display:block;width:100%;margin:8px 0;font:600 1.05rem Fredoka;border:3px solid #ffd6ec;background:#fff;color:#5b2a6e;border-radius:16px;padding:12px}
+.opt.ok{background:#c9f7dc;border-color:#3fbf7f}.opt.no{background:#ffd3dc;border-color:#e0457b}
+.bar{height:8px;background:#fff;border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7eb6,#b48cff);transition:width .3s}
+.egg{font-size:0;width:170px;height:210px;margin:20px auto;cursor:pointer;transition:transform .1s}.egg.sh{animation:sh .35s}@keyframes sh{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.pony{width:230px;height:230px;margin:0 auto;display:block}.pony.bounce{animation:bo .6s}@keyframes bo{40%{transform:translateY(-24px) scale(1.05)}}
+.stats{display:grid;gap:8px;text-align:left;margin:12px 0}.st{display:grid;grid-template-columns:110px 1fr 38px;align-items:center;gap:8px;font-weight:600}
+.st .bar{margin:0;height:14px}.st .bar i.low{background:#e0457b}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.acts button{font:600 .8rem Fredoka;border:none;border-radius:16px;background:#fff;padding:10px 2px;box-shadow:0 4px 10px #b48cff33;color:#5b2a6e}.acts button span{display:block;font-size:1.6rem}
+.mood{font:600 1.5rem Caveat;margin:4px 0}
+footer{text-align:center;padding:20px 0 50px}
+.fx{position:fixed;pointer-events:none;z-index:0;animation:fall linear infinite;top:-30px}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<div id="gate"><div style="font-size:3rem">💖🦄</div><h1 class="rb">Le monde de Vava</h1><p>Le code, c'est notre date 💫</p>
+<input id="pw" inputmode="numeric" placeholder="jj/mm" autocomplete="off"><button class="btn" onclick="go()">Entrer ✨</button><div id="err"></div></div>
+<div id="quiz" class="scr hide"><h1 class="rb">Le quiz de Vava 💖</h1><p class="small">Réponds bien… une surprise t'attend à la fin 🥚</p><div class="bar"><i id="qbar"></i></div><div class="q" id="qbox"></div></div>
+<div id="hatch" class="scr hide"><h1 class="rb" id="hres"></h1><p id="htxt">Un œuf t'attend… tape dessus pour le faire éclore 🥚</p><svg class="egg" id="egg" viewBox="0 0 170 210" onclick="tapEgg()"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd6ec"/></linearGradient></defs><ellipse cx="85" cy="115" rx="72" ry="92" fill="url(#eg)" stroke="#ffb3d9" stroke-width="5"/><circle cx="55" cy="90" r="10" fill="#c39bff"/><circle cx="110" cy="70" r="8" fill="#7cc8ff"/><circle cx="100" cy="140" r="12" fill="#7fe0b0"/><circle cx="60" cy="155" r="7" fill="#ffc46b"/><path id="crack" d="" stroke="#5b2a6e" stroke-width="4" fill="none"/></svg>
+<div id="nameit" class="hide"><div id="newpony"></div><p>C'est une petite ponette toute rose, comme Pinkie Pie 🎈 ! Comment tu l'appelles ?</p><input id="pname" placeholder="Son prénom" style="font:600 1.2rem Fredoka;text-align:center;border:3px solid #ffb3d9;border-radius:99px;padding:10px 18px;width:220px"><br><button class="btn" onclick="nameP()">C'est son nom 💖</button></div></div>
+<div id="pet" class="scr hide"><h1 class="rb" id="ptitle" onclick="renameP()" style="cursor:pointer"></h1><button class="btn w" style="margin-top:0;padding:6px 14px;font-size:.85rem" onclick="renameP()">✏️ Changer son nom</button><div id="pimg"></div><p class="mood" id="mood"></p><div class="stats" id="stats"></div><div class="acts">
+<button onclick="act('faim')"><span>🍓</span>Manger</button><button onclick="act('sommeil')"><span>😴</span>Dodo</button><button onclick="act('joie')"><span>🤗</span>Câlin</button><button onclick="act('proprete')"><span>🫧</span>Bain</button><button onclick="act('jeu')"><span>🎀</span>Jouer</button></div>
+<button class="btn w" onclick="dress()">👗 Habiller</button><div class="q hide" id="dressbox" style="margin-top:10px"></div><br><button class="btn" onclick="goHub()">Voir mon monde 🌈</button></div>
+<div id="app" class="hide">
+<nav><a href="#" onclick="goPet();return false">🦄 Mon poney</a><a href="#toi">💖 Toi</a><a href="#cadeaux">🎁 Mes cadeaux</a><a href="#aimes">🦄 Ce que t'aimes</a><a href="#nous">📅 Nous</a><a href="#photomaton">📸 Photomaton</a><a href="#bons">🎟️ Bons</a><a href="#mots">💌 Petits mots</a></nav>
+<header id="toi"><h1 class="rb">Le monde de Vava</h1><img class="duo" id="duo"><div class="count">Ensemble depuis<br><b class="rb" id="days"></b> jours 💖<div class="small" id="next"></div></div><p class="acc" id="acc"></p></header>
+<section id="cadeaux"><h2 class="rb">🎁 Mes cadeaux pour toi</h2><div class="gifts" id="gifts"></div></section>
+<section id="aimes"><h2 class="rb">🦄 Tout ce que t'aimes</h2><div class="loves" id="loves"></div></section>
+<section id="nous"><h2 class="rb">📅 Notre histoire</h2><div class="tl" id="tl"></div><div class="strip" id="st"></div></section>
+<section id="photomaton"><h2 class="rb">📸 Photomaton à deux</h2><div class="pb">
+<p class="small" id="pbtxt">4 poses, chacun de son côté, et ça fait une seule bande photo où on est ensemble.</p>
+<div id="pbstart"><button class="btn" onclick="startA()">Je commence 💖</button><br><label class="btn w" style="display:inline-block">J'ai reçu une moitié 📩<input type="file" accept="image/*" class="hide" onchange="startB(this.files[0])"></label></div>
+<div class="stage hide" id="stage"><video id="vid" playsinline muted autoplay></video><img class="ghost hide" id="ghost"><div class="dim" id="dim"></div><div class="line"></div><div class="cd" id="cd"></div></div>
+<div id="res" class="hide"><img id="out"><p class="small" id="restxt"></p><button class="btn" onclick="shareOut()">Envoyer 💌</button> <button class="btn w" onclick="resetPB()">Recommencer</button></div>
+</div></section>
+<section id="bons"><h2 class="rb">🎟️ Tes bons</h2><div class="bons" id="bl"></div><p class="small" style="text-align:center">Appuie sur « Utiliser » et montre-le-moi 😌</p></section>
+<section id="mots"><h2 class="rb">💌 Un petit mot de moi</h2><div class="mot" id="mot"></div><div style="text-align:center" id="motl"></div><div style="text-align:center"><button class="btn" id="motbtn" onclick="mot()">Un autre 💖</button></div></section>
+<footer>💖 de ton copain, pour toi 💖</footer></div>
+<script>
+const $=id=>document.getElementById(id);let D,C;
+['💖','✨','🌈','⭐','🦄','💜'].forEach(e=>{for(let i=0;i<3;i++){const s=document.createElement('div');s.className='fx';s.textContent=e;s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*12)+'px';s.style.animationDuration=(10+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*15)+'s';s.style.opacity=.45;document.body.appendChild(s)}});
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+$('pw').addEventListener('keydown',e=>{if(e.key=='Enter')go()});
+async function tryF(f,code){try{const S=await (await fetch(f)).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(S.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(S.i)},key,b64(S.d))))}catch(e){return null}}
+async function go(){const code=$('pw').value.replace(/\D/g,'');$('err').textContent='…';
+try{let r=await tryF('secret.json',code);if(!r)throw 0;D=r;
+try{localStorage.vcode=code}catch(e){}show();$('app').classList.add('hide');start()}
+catch(e){$('err').textContent='Raté 🙈 essaie encore'}}
+function show(){C=D.c;const P=D.ph;$('duo').src=P.duo;
+const now=new Date(),start=new Date(2026,6,20);$('days').textContent=Math.floor((now-start)/864e5);
+let n=new Date(now.getFullYear(),now.getMonth(),20);if(now.getDate()>=20)n=new Date(now.getFullYear(),now.getMonth()+1,20);
+const mo=(n.getFullYear()-2026)*12+n.getMonth()-6,dd=Math.ceil((n-now)/864e5);$('next').textContent=`Nos ${mo} mois dans ${dd} jour${dd>1?'s':''} 🎉`;
+$('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gift" href="${g.l}" target="_blank" rel="noopener"><img src="${P[g.ph]}"><span class="ge">${g.e}</span><div><b>${g.t}</b>${g.d}</div></a>`).join('');
+$('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
+$('tl').innerHTML=C.dates.map(x=>`<div><small>${x.d}</small><br>${x.t}</div>`).join('');
+$('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
+const u=JSON.parse(localStorage.vbons||'[]');$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
+function useBon(i){const u=JSON.parse(localStorage.vbons||'[]');if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbons=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
+let mi=-1;function mot(){if(!C.mots.length){$('mots').classList.add('hide');document.querySelector('nav a[href="#mots"]').classList.add('hide');return}$('mots').classList.remove('hide');$('motbtn').classList.toggle('hide',C.mots.length<2);let j;do{j=Math.floor(Math.random()*C.mots.length)}while(j==mi&&C.mots.length>1);mi=j;const M=C.mots[j];$('mot').textContent=M.t||M;$('motl').innerHTML=M.l?`<a class="btn w" style="display:inline-block;text-decoration:none" href="${M.l}" target="_blank">🎧 Écouter la chanson</a>`:''}
+// Photomaton: frame 480x360, half 240. Half-image = 4 halves stacked (240x1440) + marker.
+const FW=480,FH=360,HW=240;let stream,mode,partner,shots=[],outBlob;
+async function cam(){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});$('vid').srcObject=stream;await $('vid').play()}
+function grabHalf(){const v=$('vid'),c=document.createElement('canvas');c.width=HW;c.height=FH;const x=c.getContext('2d');
+const vw=v.videoWidth,vh=v.videoHeight,r=FW/FH;let sw=vw,sh=vw/r;if(sh>vh){sh=vh;sw=vh*r}const sx=(vw-sw)/2,sy=(vh-sh)/2;
+// mirrored: screen-left half = source right half
+x.translate(HW,0);x.scale(-1,1);const sx2=mode=='A'?sx+sw/2:sx;x.drawImage(v,sx2,sy,sw/2,sh,0,0,HW,FH);return c}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){$('pbstart').classList.add('hide');$('stage').classList.remove('hide');
+const d=$('dim');d.style.left=mode=='A'?'50%':'0';d.style.display=mode=='B'?'none':'';
+try{await cam()}catch(e){alert("Autorise la caméra pour le photomaton 📸");resetPB();return}
+shots=[];for(let i=0;i<4;i++){if(mode=='B'){$('ghost').src=partner[i];$('ghost').classList.remove('hide');$('ghost').style.left='0'}
+for(let s=3;s>0;s--){$('cd').textContent=s;await wait(900)}$('cd').textContent='📸';shots.push(grabHalf());await wait(500);$('cd').textContent=`${i+1}/4`;await wait(600)}
+$('cd').textContent='';stream.getTracks().forEach(t=>t.stop());$('stage').classList.add('hide');mode=='A'?finishA():finishB()}
+function startA(){mode='A';run()}
+function finishA(){const c=document.createElement('canvas');c.width=HW;c.height=FH*4+40;const x=c.getContext('2d');x.fillStyle='#ffd6ec';x.fillRect(0,0,c.width,c.height);
+shots.forEach((s,i)=>x.drawImage(s,0,i*FH));x.fillStyle='#b04a9a';x.font='bold 20px Fredoka,sans-serif';x.textAlign='center';x.fillText('💖 ma moitié',HW/2,FH*4+27);
+done(c,'Envoie cette moitié à ton copain (ou ta copine 😌). L\'autre ouvre le site, appuie sur « J\'ai reçu une moitié » et finit les photos.','moitie-photomaton.png')}
+function startB(f){if(!f)return;const img=new Image();img.onload=()=>{partner=[];for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=HW;c.height=FH;
+c.getContext('2d').drawImage(img,0,i*FH*img.width/HW,img.width,FH*img.width/HW,0,0,HW,FH);partner.push(c.toDataURL())}mode='B';$('pbtxt').textContent='Mets-toi à droite de la ligne et colle-toi à l\'autre moitié 💖';run()};img.src=URL.createObjectURL(f)}
+async function finishB(){const P=20,c=document.createElement('canvas');c.width=FW+P*2;c.height=P+4*(FH+P)+70;const x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const imgs=await Promise.all(partner.map(s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s})));
+for(let i=0;i<4;i++){const y=P+i*(FH+P);x.drawImage(imgs[i],P,y);x.drawImage(shots[i],P+HW,y)}
+x.fillStyle='#b04a9a';x.font='bold 30px Caveat,cursive';x.textAlign='center';x.fillText('💖 nous deux · '+new Date().toLocaleDateString('fr-FR'),c.width/2,c.height-28);
+done(c,'Votre bande photo est prête 💖','photomaton-nous-deux.png')}
+function done(c,t,name){c.toBlob(b=>{outBlob=new File([b],name,{type:'image/png'});$('out').src=URL.createObjectURL(b);$('restxt').textContent=t;$('res').classList.remove('hide')},'image/png')}
+async function shareOut(){try{if(navigator.canShare&&navigator.canShare({files:[outBlob]})){await navigator.share({files:[outBlob]});return}}catch(e){if(e.name=='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outBlob.name;a.click()}
+function resetPB(){$('res').classList.add('hide');$('stage').classList.add('hide');$('ghost').classList.add('hide');$('pbstart').classList.remove('hide');$('pbtxt').textContent='4 poses, chacun de son côté, et ça fait une seule bande photo où on est ensemble.';if(stream)stream.getTracks().forEach(t=>t.stop())}
+
+// ---- quiz + pony ----
+const show0=show;
+function start(){$('gate').classList.add('hide');C=D.c;if(localStorage.vpony)goPet();else if(localStorage.vquiz)goHatch(+localStorage.vquiz);else quiz()}
+let qi=0,qs=0;function quiz(){$('quiz').classList.remove('hide');qi=0;qs=0;askQ()}
+function askQ(){const Q=C.quiz;$('qbar').style.width=(qi/Q.length*100)+'%';if(qi>=Q.length){localStorage.vquiz=qs;$('quiz').classList.add('hide');goHatch(qs);return}
+const q=Q[qi];$('qbox').innerHTML=`<div class="small">Question ${qi+1}/${Q.length}</div><h3>${q.q}</h3>`+q.o.map((o,i)=>`<button class="opt" onclick="ans(this,${i})">${o}</button>`).join('')}
+function ans(b,i){const q=C.quiz[qi];const bs=[...$('qbox').querySelectorAll('.opt')];bs.forEach(x=>x.disabled=true);if(q.all){bs.forEach(x=>x.classList.add('ok'));qs++;const f=document.createElement('p');f.className='mood';f.textContent=q.fin;$('qbox').appendChild(f);setTimeout(()=>{qi++;askQ()},3200);return}bs[q.a].classList.add('ok');if(i==q.a)qs++;else b.classList.add('no');setTimeout(()=>{qi++;askQ()},900)}
+function goHatch(sc){$('hatch').classList.remove('hide');const n=C.quiz.length;$('hres').textContent=sc+'/'+n+(sc==n?' : parfait 😍':sc>=n/2?' : bien joué 💖':' : pas grave, je t\'aime quand même 😌')}
+let taps=0;function tapEgg(){const e=$('egg');e.classList.remove('sh');void e.offsetWidth;e.classList.add('sh');taps++;
+const cr=['M60 60 L75 75 L65 90','M60 60 L75 75 L65 90 L85 100 L80 115','M60 60 L75 75 L65 90 L85 100 L80 115 L105 120 L100 140'];if(taps<=3)$('crack').setAttribute('d',cr[taps-1]);
+if(taps==5){e.classList.add('hide');$('htxt').textContent='🎉 Elle est née ! 🎉';$('newpony').innerHTML=ponySVG('heureux');$('nameit').classList.remove('hide')}}
+function nameP(){const n=$('pname').value.trim()||'Ponette';const t=Date.now();localStorage.vpony=JSON.stringify({n,born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70}});goPet()}
+const ST={faim:['🍓 Faim',6],sommeil:['😴 Sommeil',4],joie:['🤗 Câlins',5],proprete:['🫧 Propreté',3],jeu:['🎀 Jeu',5]};// points lost per hour
+function load(){const p=JSON.parse(localStorage.vpony);const h=(Date.now()-p.last)/36e5;for(const k in ST)p.s[k]=Math.max(0,p.s[k]-ST[k][1]*h);p.last=Date.now();localStorage.vpony=JSON.stringify(p);return p}
+const ACC={nœud:'<g fill="#ff4f9a"><path d="M150 50 l-18 -12 l0 24z"/><path d="M150 50 l18 -12 l0 24z"/><circle cx="150" cy="50" r="6"/></g>',
+chapeau:'<g><ellipse cx="140" cy="50" rx="38" ry="8" fill="#8b5a3c"/><path d="M118 50 q2 -32 22 -32 q20 0 22 32z" fill="#a8693f"/><rect x="118" y="42" width="44" height="6" fill="#5b2a6e"/></g>',
+noël:'<g><path d="M110 56 q30 -50 66 -12 q-30 -4 -36 12z" fill="#e23b3b"/><rect x="106" y="50" width="56" height="12" rx="6" fill="#fff"/><circle cx="178" cy="44" r="8" fill="#fff"/></g>',
+couronne:'<path d="M118 52 l6 -24 l10 14 l8 -18 l8 18 l10 -14 l6 24z" fill="#ffd84a" stroke="#e0a800" stroke-width="2"/>',
+lunettes:'<g fill="none" stroke="#5b2a6e" stroke-width="4"><circle cx="136" cy="92" r="14" fill="#ffffff55"/><circle cx="166" cy="96" r="10" fill="#ffffff55"/><path d="M150 93 l6 1"/></g>',
+écharpe:'<g fill="#3fbf7f"><path d="M100 128 q40 22 78 0 l2 12 q-40 22 -82 0z"/><rect x="150" y="136" width="12" height="30" rx="5"/></g>'};
+const BODY=['#ffb3d9','#c9b6ff','#bfe6ff','#c9f7dc','#fff3a8','#ffffff'],LEGS={'#ffb3d9':'#ff9ec8','#c9b6ff':'#b49cff','#bfe6ff':'#9fd4f7','#c9f7dc':'#a8ecc4','#fff3a8':'#ffe27a','#ffffff':'#f0e6f5'},MANE=['#e0457b','#8a4fff','#2f8fe0','#ff9f1c','#2bb673','#5b2a6e','#ffd84a'];
+function dress(){const p=JSON.parse(localStorage.vpony),L=p.look||{};const sw=(arr,k)=>arr.map(c=>`<span onclick="setLook('${k}','${c}')" style="display:inline-block;width:34px;height:34px;border-radius:50%;margin:4px;background:${c};border:3px solid ${L[k]==c?'#5b2a6e':'#fff'};box-shadow:0 2px 6px #0002"></span>`).join('');
+$('dressbox').innerHTML=`<b>Corps</b><br>${sw(BODY,'body')}<br><b>Crinière et queue</b><br>${sw(MANE,'mane')}<br><b>Accessoire</b><br>`+['aucun',...Object.keys(ACC)].map(a=>`<button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${(L.acc||'aucun')==a?'border-color:#5b2a6e':''}" onclick="setLook('acc','${a}')">${{aucun:'❌ Rien',nœud:'🎀 Nœud',chapeau:'🤠 Chapeau',noël:'🎅 Bonnet de Noël',couronne:'👑 Couronne',lunettes:'👓 Lunettes',écharpe:'🧣 Écharpe'}[a]}</button>`).join('');$('dressbox').classList.toggle('hide')}
+function setLook(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};if(k=='acc'&&v=='aucun')delete p.look.acc;else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];localStorage.vpony=JSON.stringify(p);drawPet();$('dressbox').classList.add('hide');dress()}
+function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
+function goPet(){['quiz','hatch','app'].forEach(x=>$(x).classList.add('hide'));$('pet').classList.remove('hide');scrollTo(0,0);drawPet()}
+function goHub(){$('pet').classList.add('hide');$('app').classList.remove('hide');if(!$('loves').innerHTML)show0();scrollTo(0,0)}
+function drawPet(){const p=load();const v=Object.values(p.s),m=Math.min(...v),avg=v.reduce((a,b)=>a+b)/5;const days=Math.floor((Date.now()-p.born)/864e5);
+$('ptitle').textContent=p.n+' 🦄';const mood=m<15?'triste':p.s.sommeil<25?'fatigue':avg>70?'heureux':'ok';$('pimg').innerHTML=ponySVG(mood,p.s.proprete<30,p.look);
+const low=Object.entries(p.s).sort((a,b)=>a[1]-b[1])[0][0];const msg={faim:'J\'ai un petit creux… 🍓',sommeil:'Je baille… dodo ? 😴',joie:'Un câlin, s\'il te plaît 🥺',proprete:'Je suis toute sale 🫧',jeu:'On joue ? 🎀'};
+$('mood').textContent=avg>85?'Je suis trop heureuse 💖 ('+days+' j avec toi)':msg[low];
+$('stats').innerHTML=Object.entries(ST).map(([k,[l]])=>{const x=Math.round(p.s[k]);return `<div class="st"><span>${l}</span><div class="bar"><i class="${x<25?'low':''}" style="width:${x}%"></i></div><span>${x}</span></div>`}).join('')}
+function act(k){const p=load();p.s[k]=Math.min(100,p.s[k]+30);if(k=='jeu'){p.s.faim=Math.max(0,p.s.faim-5);p.s.proprete=Math.max(0,p.s.proprete-5)}if(k=='faim')p.s.proprete=Math.max(0,p.s.proprete-3);
+localStorage.vpony=JSON.stringify(p);drawPet();const i=$('pimg').firstChild;i.classList.add('bounce')}
+setInterval(()=>{if(!$('pet').classList.contains('hide'))drawPet()},60000);
+function ponySVG(m,dirty,L){L=L||{};const B=L.body||'#ffb3d9',LG=L.legs||'#ff9ec8',MN=L.mane||'#e0457b';const eye=m=='fatigue'?'<path d="M128 92 q8 6 16 0" stroke="#3b1f4a" stroke-width="4" fill="none"/>':'<ellipse cx="136" cy="92" rx="9" ry="12" fill="#3b1f4a"/><circle cx="139" cy="87" r="4" fill="#fff"/>';
+const mouth=m=='triste'?'<path d="M150 124 q-8 -7 -16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>':'<path d="M134 120 q8 8 16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>';
+const mud=dirty?'<circle cx="80" cy="150" r="9" fill="#a1785c" opacity=".7"/><circle cx="105" cy="165" r="6" fill="#a1785c" opacity=".7"/><circle cx="150" cy="105" r="5" fill="#a1785c" opacity=".7"/>':'';
+const z=m=='fatigue'?'<text x="170" y="50" font-size="22" fill="#7cc8ff">z z</text>':m=='heureux'?'<text x="168" y="52" font-size="22">💖</text>':m=='triste'?'<text x="160" y="100" font-size="16">💧</text>':'';
+return `<svg class="pony" viewBox="0 0 230 230"><ellipse cx="115" cy="212" rx="70" ry="9" fill="#b48cff33"/>
+<g fill="${MN}"><circle cx="40" cy="150" r="16"/><circle cx="30" cy="172" r="15"/><circle cx="38" cy="193" r="13"/><circle cx="52" cy="140" r="12"/></g>
+<rect x="68" y="160" width="16" height="45" rx="8" fill="${LG}"/><rect x="128" y="160" width="16" height="45" rx="8" fill="${LG}"/><rect x="88" y="165" width="16" height="42" rx="8" fill="#ffb3d9"/><rect x="146" y="162" width="16" height="44" rx="8" fill="#ffb3d9"/>
+<ellipse cx="112" cy="150" rx="62" ry="38" fill="${B}"/><circle cx="100" cy="146" r="7" fill="#7cc8ff"/><circle cx="114" cy="140" r="7" fill="#ffe46b"/><circle cx="112" cy="155" r="7" fill="#7cc8ff"/><path d="M100 153 l0 10 M112 162 l0 8 M114 147 l0 8" stroke="#5b2a6e" stroke-width="1.5"/>
+<ellipse cx="140" cy="100" rx="45" ry="42" fill="${B}"/><path d="M118 62 l-6 -24 l18 18z" fill="${B}"/>
+
+<g fill="${MN}"><circle cx="120" cy="62" r="16"/><circle cx="142" cy="55" r="15"/><circle cx="163" cy="62" r="12"/><circle cx="102" cy="76" r="16"/><circle cx="92" cy="98" r="15"/><circle cx="96" cy="120" r="14"/><circle cx="104" cy="140" r="11"/></g>
+${eye}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}</svg>`}
+
+try{if(localStorage.vcode){$('pw').value=localStorage.vcode;go()}}catch(e){}
+</script></body></html>
