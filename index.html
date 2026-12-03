@@ -84,8 +84,10 @@ $('pw').addEventListener('keydown',e=>{if(e.key=='Enter')go()});
 async function tryF(f,code){try{const S=await (await fetch(f)).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(S.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
 return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(S.i)},key,b64(S.d))))}catch(e){return null}}
+function showLg(){document.title='🌟 Laetitia, la légende';$('gate').classList.add('hide');const w=document.createElement('div');w.innerHTML=D.html;document.body.appendChild(w);$('lgc').textContent=localStorage.lgc||0}
+function lgLove(){localStorage.lgc=(+localStorage.lgc||0)+1;$('lgc').textContent=localStorage.lgc}
 async function go(){const code=$('pw').value.replace(/\D/g,'');$('err').textContent='…';
-try{let r=await tryF('secret.json',code);if(!r)throw 0;D=r;
+try{let r=await tryF('secret.json',code);if(!r){r=await tryF('legende.json',code);if(r){D=r;showLg();return}throw 0}D=r;
 try{localStorage.vcode=code}catch(e){}show();$('app').classList.add('hide');start()}
 catch(e){$('err').textContent='Raté 🙈 essaie encore'}}
 function show(){C=D.c;const P=D.ph;$('duo').src=P.duo;
