@@ -70,7 +70,8 @@ footer{text-align:center;padding:20px 0 50px}
 <header id="toi"><h1 class="rb">Le monde de Vava</h1><img class="duo" id="duo"><div class="count">Ensemble depuis<br><b class="rb" id="days"></b> jours 💖<div class="small" id="next"></div></div><p class="acc" id="acc"></p></header>
 <section id="cadeaux"><h2 class="rb">🎁 Mes cadeaux pour toi</h2><div class="gifts" id="gifts"></div></section>
 <section id="aimes"><h2 class="rb">🦄 Tout ce que t'aimes</h2><div class="loves" id="loves"></div></section>
-<section id="nous"><h2 class="rb">📅 Notre histoire</h2><div class="tl" id="tl"></div><div class="strip" id="st"></div></section>
+<section id="nous"><h2 class="rb">📅 Notre histoire</h2><div class="tl" id="tl"></div><div style="text-align:center"><button class="btn w" onclick="$('evf').classList.toggle('hide')">➕ Ajouter un événement</button></div>
+<div class="q hide" id="evf" style="margin:10px 0"><input id="evd" type="date" style="width:100%;font:1rem Fredoka;padding:8px;border:2px solid #ffd6ec;border-radius:12px"><input id="eve" placeholder="Emoji (ex : 🎡)" maxlength="4" style="width:100%;margin-top:6px;font:1rem Fredoka;padding:8px;border:2px solid #ffd6ec;border-radius:12px"><input id="evt" placeholder="Titre (ex : Notre 1er ciné)" maxlength="60" style="width:100%;margin-top:6px;font:1rem Fredoka;padding:8px;border:2px solid #ffd6ec;border-radius:12px"><textarea id="evx" placeholder="Un petit mot (optionnel)" maxlength="200" rows="2" style="width:100%;margin-top:6px;font:1rem Fredoka;padding:8px;border:2px solid #ffd6ec;border-radius:12px"></textarea><div style="text-align:center"><button class="btn" onclick="addEv()">Ajouter 💖</button></div><p class="small" style="text-align:center">Visible par vous deux (ça peut prendre quelques minutes à apparaître chez l'autre).</p></div><div class="strip" id="st"></div></section>
 <section id="photomaton"><h2 class="rb">📸 Photomaton à deux</h2><div class="pb">
 <p class="small" id="pbtxt">4 poses, chacun de son côté, et ça fait une seule bande photo où on est ensemble.</p>
 <div id="pbstart"><button class="btn" onclick="startA()">Je commence 💖</button><br><label class="btn w" style="display:inline-block">J'ai reçu une moitié 📩<input type="file" accept="image/*" class="hide" onchange="startB(this.files[0])"></label></div>
@@ -100,7 +101,7 @@ let n=new Date(now.getFullYear(),now.getMonth(),20);if(now.getDate()>=20)n=new D
 const mo=(n.getFullYear()-2026)*12+n.getMonth()-6,dd=Math.ceil((n-now)/864e5);$('next').textContent=`Nos ${mo} mois dans ${dd} jour${dd>1?'s':''} 🎉`;
 $('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gift" href="${g.l}" target="_blank" rel="noopener"><img src="${P[g.ph]}"><span class="ge">${g.e}</span><div><b>${g.t}</b>${g.d}</div></a>`).join('');
 $('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.img&&D.mlp?`<img src="${D.mlp[x.img]}" style="height:56px">`:x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
-$('tl').innerHTML=C.dates.map(x=>`<div><small>${x.d}</small><br>${x.t}</div>`).join('');
+drawTL();evLoad();setInterval(evLoad,90000);
 $('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
 const u=JSON.parse(localStorage.vbons||'[]');$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
 function useBon(i){const u=JSON.parse(localStorage.vbons||'[]');if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbons=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
@@ -185,10 +186,30 @@ const jump=e=>{if(e)e.preventDefault();if(y>=170)vy=-11};c.addEventListener('tou
 x.clearRect(0,0,360,240);x.fillStyle='#7fe0b0';x.fillRect(0,230,360,10);x.font='14px Fredoka';x.fillStyle='#5b2a6e';x.fillText(sc,320,20);
 for(const o of O){o.x-=sp;x.font=o.h+12+'px serif';x.fillText('☁️',o.x,230)}O=O.filter(o=>o.x>-50);x.drawImage(im,20,y-10,60,60);
 if(O.some(o=>o.x<62&&o.x+o.w>34&&y+45>230-o.h)){c.dead=1;endG('nuages',sc,sc+' points ☁️');return}$('ghud').textContent='Tape pour sauter ☁️ '+sc;requestAnimationFrame(f)})()}
-window.G_memo=function(){const M=D.mlp||{};const E=Object.keys(M).length>=6?Object.keys(M).slice(0,6):['🍎','⭐','🌈','🎀','🌸','🧁'];const face=e=>M[e]?`<img src="${M[e]}" style="width:90%;height:90%;object-fit:contain">`:e;const D=[...E,...E].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
-$('gm').innerHTML='<div class="mood" id="ghud">Trouve les paires 🃏</div><div class="ggrid" style="grid-template-columns:repeat(4,1fr)">'+D.map((e,i)=>`<button class="gcard" data-i="${i}">🦄</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
-const B=[...$('gm').querySelectorAll('.gcard')];B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('f'))return;b.classList.add('f');b.innerHTML=face(D[i]);open.push(i);
-if(open.length==2){moves++;const[a,c]=open;open=[];if(D[a]==D[c]){found++;if(found==6){const sc=Math.max(1,30-moves);setTimeout(()=>endG('memo',sc,'Gagné en '+moves+' coups 🃏'),500)}}else{lock=true;setTimeout(()=>{[a,c].forEach(j=>{B[j].classList.remove('f');B[j].textContent='🦄'});lock=false},800)}}$('ghud').textContent=`Coups : ${moves} · Paires : ${found}/6`})}
+window.G_memo=function(){const M=D.mlp||{};const E=Object.keys(M).length>=6?Object.keys(M).slice(0,6):['🍎','⭐','🌈','🎀','🌸','🧁'];const face=e=>M[e]?`<img src="${M[e]}" style="width:90%;height:90%;object-fit:contain">`:e;const K=[...E,...E].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+$('gm').innerHTML='<div class="mood" id="ghud">Trouve les paires 🃏</div><div class="ggrid" style="grid-template-columns:repeat(4,1fr)">'+K.map((e,i)=>`<button class="gcard" data-i="${i}">🦄</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
+const B=[...$('gm').querySelectorAll('.gcard')];B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('f'))return;b.classList.add('f');b.innerHTML=face(K[i]);open.push(i);
+if(open.length==2){moves++;const[a,c]=open;open=[];if(K[a]==K[c]){found++;if(found==6){const sc=Math.max(1,30-moves);setTimeout(()=>endG('memo',sc,'Gagné en '+moves+' coups 🃏'),500)}}else{lock=true;setTimeout(()=>{[a,c].forEach(j=>{B[j].classList.remove('f');B[j].textContent='🦄'});lock=false},800)}}$('ghud').textContent=`Coups : ${moves} · Paires : ${found}/6`})}
+
+
+// ---- événements partagés (chiffrés) ----
+const EVF='https://docs.google.com/forms/d/e/1FAIpQLSfAISSUZej-R-iW3up3rIr9jgG62QnJXzdxGEuNVEunY_Pc2A/formResponse',EVC='https://docs.google.com/spreadsheets/d/e/2PACX-1vTBfcEfU_KdiYsqFAgrO5b-Zt4nJMtI5zmNsFjGbZHMpK4S9Ff9IPQzR-IHppHrde5jJc58xcM6RhnL/pub?gid=915757414&single=true&output=csv';
+let EK,shEv=[];async function evKey(){if(EK)return EK;const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(localStorage.vcode||'2007'),'PBKDF2',false,['deriveKey']);
+EK=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('vava-histoire-v1'),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return EK}
+const u8b=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+async function evEnc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await evKey(),new TextEncoder().encode(JSON.stringify(o)));return 'v1.'+u8b(iv)+'.'+u8b(c)}
+async function evDec(t){try{const[v,i,c]=t.trim().split('.');if(v!='v1')return null;return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(i)},await evKey(),b64(c))))}catch(e){return null}}
+function csvRows(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+const escH=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function evLoad(){try{const t=await (await fetch(EVC+'&t='+Date.now())).text();const rows=csvRows(t).slice(1);shEv=(await Promise.all(rows.map(r=>evDec(r[1]||'')))).filter(Boolean)}catch(e){}drawTL()}
+function drawTL(){const pend=JSON.parse(localStorage.vevp||'[]').filter(p=>!shEv.some(e=>e.id==p.id));
+const toISO=d=>{const m=d.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);return m?`${m[3]}-${m[2]}-${m[1]}`:d};
+const all=[...C.dates.map(x=>({iso:toISO(x.d),d:x.d,t:x.t})),...[...shEv,...pend].map(e=>({iso:e.date,d:e.date.split('-').reverse().join('/'),t:`${escH(e.emoji)} ${escH(e.title)}`,x:escH(e.text),p:pend.includes(e)}))].sort((a,b)=>a.iso<b.iso?-1:1);
+$('tl').innerHTML=all.map(x=>`<div><small>${x.d}</small><br>${x.t}${x.x?`<br><span class="small">${x.x}</span>`:''}${x.p?' <span class="small">⏳</span>':''}</div>`).join('')}
+async function addEv(){const date=$('evd').value,title=$('evt').value.trim().slice(0,60);if(!date||!title){alert('Il faut une date et un titre 💖');return}
+const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,emoji:($('eve').value.trim()||'💖').slice(0,4),title,text:$('evx').value.trim().slice(0,200)};
+try{await fetch(EVF,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.745379795':await evEnc(e)})})}catch(x){alert('Pas envoyé, réessaie 🙏');return}
+const p=JSON.parse(localStorage.vevp||'[]');p.push(e);localStorage.vevp=JSON.stringify(p.slice(-20));['evd','eve','evt','evx'].forEach(i=>$(i).value='');$('evf').classList.add('hide');drawTL()}
 
 function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
 function goPet(){['quiz','hatch','app'].forEach(x=>$(x).classList.add('hide'));$('pet').classList.remove('hide');scrollTo(0,0);drawPet()}
