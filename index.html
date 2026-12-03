@@ -66,6 +66,8 @@ section{max-width:560px;margin:0 auto;padding:10px 14px 6px}h2{text-align:center
 .slot{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:62%;height:12px;background:#2a0f33;border-radius:6px;z-index:5}
 .drop{width:min(170px,46vw);margin:-40px auto 0;position:relative;z-index:1;animation:dr 2.2s cubic-bezier(.3,.8,.4,1) both}.drop img{width:100%;border-radius:4px;box-shadow:0 10px 24px #0006}@keyframes dr{from{transform:translateY(-100%);clip-path:inset(100% 0 0 0)}to{transform:none;clip-path:inset(0)}}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px auto;width:min(340px,92vw)}.chips button{border:2px solid #fff;border-radius:20px;padding:6px 12px;font:600 .9rem Fredoka;background:#fff8;color:#5b2a6e}.chips button.on{background:#fff;border-color:#5b2a6e}
+.coin{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#fff3a8,#ffd84a);color:#7a4a00;border:2px solid #c99a00;border-radius:20px;padding:4px 12px;font:700 1rem Fredoka;box-shadow:0 3px 8px #0002}.coin b{width:20px;height:20px;border-radius:50%;background:radial-gradient(#fff6c2,#f0b400);border:2px solid #b07d00;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;color:#7a4a00}
+.bghost{position:absolute;left:0;top:0;width:50%;height:100%;object-fit:cover;z-index:1}.bline{position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #fff;z-index:1}.booth.duo video{position:absolute;right:0;top:0;width:50%}
 .pose{color:#fff;font:600 1rem Fredoka;min-height:1.4em;margin:6px}
 footer{text-align:center;padding:20px 0 50px}
 .fx{position:fixed;pointer-events:none;z-index:0;animation:fall linear infinite;top:-30px}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -80,7 +82,7 @@ footer{text-align:center;padding:20px 0 50px}
 <button class="btn w" onclick="dress()">👗 Habiller</button> <button class="btn w" onclick="games()">🎮 Jeux</button><div class="q hide" id="dressbox" style="margin-top:10px"></div><br><button class="btn" onclick="goHub()">Voir mon monde 🌈</button></div>
 <div id="gm" class="hide"></div><div id="bo" class="hide"></div><div id="app" class="hide">
 <nav><a href="#" onclick="goPet();return false">🦄 Mon poney</a><a href="#toi">💖 Toi</a><a href="#cadeaux">🎁 Mes cadeaux</a><a href="#aimes">🦄 Ce que t'aimes</a><a href="#nous">📅 Nous</a><a href="#" onclick="booth();return false">📷 La machine</a><a href="#photomaton">📸 Photomaton</a><a href="#bons">🎟️ Bons</a><a href="#mots">💌 Petits mots</a></nav>
-<header id="toi"><h1 class="rb">Le monde de Vava</h1><img class="duo" id="duo"><div class="count">Ensemble depuis<br><b class="rb" id="days"></b> jours 💖<div class="small" id="next"></div></div><p class="acc" id="acc"></p></header>
+<header id="toi"><h1 class="rb">Le monde de Vava</h1><img class="duo" id="duo"><div class="coinbox" onclick="booth()" style="margin:6px 0"></div><div class="count">Ensemble depuis<br><b class="rb" id="days"></b> jours 💖<div class="small" id="next"></div></div><p class="acc" id="acc"></p></header>
 <section id="cadeaux"><h2 class="rb">🎁 Mes cadeaux pour toi</h2><div class="gifts" id="gifts"></div></section>
 <section id="aimes"><h2 class="rb">🦄 Tout ce que t'aimes</h2><div class="loves" id="loves"></div></section>
 <section id="nous"><h2 class="rb">📅 Notre histoire</h2><div class="tl" id="tl"></div><div style="text-align:center"><button class="btn w" onclick="$('evf').classList.toggle('hide')">➕ Ajouter un événement</button></div>
@@ -114,7 +116,7 @@ let n=new Date(now.getFullYear(),now.getMonth(),20);if(now.getDate()>=20)n=new D
 const mo=(n.getFullYear()-2026)*12+n.getMonth()-6,dd=Math.ceil((n-now)/864e5);$('next').textContent=`Nos ${mo} mois dans ${dd} jour${dd>1?'s':''} 🎉`;
 $('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gift" href="${g.l}" target="_blank" rel="noopener"><img src="${P[g.ph]}"><span class="ge">${g.e}</span><div><b>${g.t}</b>${g.d}</div></a>`).join('');
 $('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.img&&D.mlp?`<img src="${D.mlp[x.img]}" style="height:56px">`:x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
-drawTL();evLoad();setInterval(evLoad,90000);
+drawTL();evLoad();paintCoins();setInterval(evLoad,90000);
 $('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
 const u=JSON.parse(localStorage.vbons||'[]');$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
 function useBon(i){const u=JSON.parse(localStorage.vbons||'[]');if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbons=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
@@ -177,10 +179,10 @@ function setLook(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};i
 // ---- mini-jeux ----
 const GN={pommes:'🍎 Attrape les pommes',cache:'🌳 Cache-cache',nuages:'☁️ Saute les nuages',memo:'🃏 Memory'};
 function best(k){return +(localStorage['vbest_'+k]||0)}
-function games(){const g=$('gm');g.classList.remove('hide');g.innerHTML='<h1 class="rb">Jouer avec elle 🎮</h1>'+Object.entries(GN).map(([k,t])=>`<button class="btn" style="width:min(320px,90vw)" onclick="G_${k}()">${t}<br><small>Record : ${best(k)}</small></button>`).join('')+'<br><button class="btn w" onclick="closeG()">Retour</button>'}
+function games(){const g=$('gm');g.classList.remove('hide');g.innerHTML='<h1 class="rb">Jouer avec elle 🎮</h1><div class="coinbox">'+coinHTML()+'</div><p class="small" style="max-width:320px">'+EARN_TXT+'</p>'+Object.entries(GN).map(([k,t])=>`<button class="btn" style="width:min(320px,90vw)" onclick="G_${k}()">${t}<br><small>Record : ${best(k)}</small></button>`).join('')+'<br><button class="btn w" onclick="closeG()">Retour</button>'}
 function closeG(){$('gm').classList.add('hide');$('gm').innerHTML='';drawPet()}
 function endG(k,score,txt){const p=load();p.s.jeu=Math.min(100,p.s.jeu+25);p.s.joie=Math.min(100,p.s.joie+10);localStorage.vpony=JSON.stringify(p);
-const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
+const rw=reward(k,score),er=rw?earn(rw):{g:0};const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><p class="mood">${er.g?'+'+er.g+' Imcredits 🪙':(rw&&er.capped?'Plafond du jour atteint (15) 🪙':'Pas d\'Imcredits cette fois, vise plus haut 💪')}</p><div class="coinbox">${coinHTML()}</div><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
 function ponyImg(){const p=JSON.parse(localStorage.vpony),i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));return i}
 function cv(w,h){$('gm').innerHTML='<div class="mood" id="ghud"></div>';const c=document.createElement('canvas');const W=Math.min(360,innerWidth-28);c.width=w;c.height=h;c.style.width=W+'px';c.style.height=(W*h/w)+'px';$('gm').appendChild(c);
 const q=document.createElement('button');q.className='btn w';q.textContent='Quitter';q.onclick=()=>{c.dead=1;games()};$('gm').appendChild(q);return c}
@@ -230,29 +232,44 @@ const BF={rose:{n:'🌸 Rose',f:'saturate(1.1) contrast(1.05)',bg:['#ffd6ec','#f
 const POSES=['Grand sourire 😁','Grimace 🤪','Bisou 😘','Pose de star ✨','Surprise 😮','Cœur avec les mains 🫶'];
 let BS,bf='rose',bshots=[],busy=false;
 async function booth(){const b=$('bo');b.classList.remove('hide');document.body.style.overflow='hidden';
-b.innerHTML=`<div class="mach"><div class="sign">✦ PHOTOMATON ✦</div><div class="bulbs">${'<i></i>'.repeat(9)}</div><div class="booth" id="bth"><video id="bv" playsinline muted autoplay></video><div class="cur l"></div><div class="cur r"></div><div class="bcd" id="bcd"></div><div class="flash" id="bfl"></div></div><div class="pose" id="bpose">Tire le rideau 💖</div><div class="slot"></div></div><div id="bout"></div>
+b.innerHTML=`<div class="mach"><div class="sign">✦ PHOTOMATON ✦</div><div class="bulbs">${'<i></i>'.repeat(9)}</div><div class="booth" id="bth"><video id="bv" playsinline muted autoplay></video><div class="cur l"></div><div class="cur r"></div><div class="bcd" id="bcd"></div><div class="flash" id="bfl"></div></div><div class="pose" id="bpose">Tire le rideau 💖</div><div class="coinbox"></div><div class="slot"></div></div><div id="bout"></div>
 <div class="chips" id="bchips">${Object.entries(BF).map(([k,v])=>`<button class="${k==bf?'on':''}" onclick="bf='${k}';booth.chips()">${v.n}</button>`).join('')}</div>
-<button class="btn" id="bgo" onclick="bstart()">📸 4 photos !</button><br><button class="btn w" onclick="bclose()">Sortir</button>`;
-booth.chips();try{BS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:1280}},audio:false});$('bv').srcObject=BS;setTimeout(()=>$('bth').classList.add('open'),400);$('bpose').textContent='Prête ? Choisis ton cadre 👇'}catch(e){$('bpose').textContent='Autorise la caméra pour jouer 📷'}}
+<div class="chips"><button id="bmS" class="on" onclick="bmode(0)">🙋‍♀️ Solo</button><label id="bmD" class="btn w" style="margin:0;padding:6px 12px;font-size:.9rem">💞 Avec une moitié reçue<input type="file" accept="image/*" class="hide" onchange="bhalf(this.files[0])"></label><button onclick="bpaste()">📋 Coller</button></div><button class="btn" id="bgo" onclick="bstart()">📸 4 photos ! (${PRICE} 🪙)</button><div id="bnope"></div><br><button class="btn w" onclick="bclose()">Sortir</button>`;
+booth.chips();paintCoins();bmode(bduo?1:0);try{BS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:1280}},audio:false});$('bv').srcObject=BS;setTimeout(()=>$('bth').classList.add('open'),400);$('bpose').textContent='Prête ? Choisis ton cadre 👇'}catch(e){$('bpose').textContent='Autorise la caméra pour jouer 📷'}}
 booth.chips=()=>{document.querySelectorAll('#bchips button').forEach((x,i)=>x.classList.toggle('on',Object.keys(BF)[i]==bf));const v=$('bv');if(v)v.style.filter=BF[bf].f};
 function bclose(){if(BS)BS.getTracks().forEach(t=>t.stop());BS=null;$('bo').classList.add('hide');$('bo').innerHTML='';document.body.style.overflow=''}
 const bw=ms=>new Promise(r=>setTimeout(r,ms));
-async function bstart(){if(busy||!BS)return;busy=true;bshots=[];$('bout').innerHTML='';$('bgo').disabled=true;const P=[...POSES].sort(()=>Math.random()-.5);
+
+let bduo=null;function bmode(d){if(!d)bduo=null;const t=$('bth');if(!t)return;t.classList.toggle('duo',!!bduo);t.querySelectorAll('.bghost,.bline').forEach(e=>e.remove());$('bmS').classList.toggle('on',!bduo);
+if(bduo){const g=document.createElement('img');g.className='bghost';g.id='bgh';g.src=bduo[0];t.appendChild(g);const l=document.createElement('div');l.className='bline';t.appendChild(l);$('bpose').textContent='Sa moitié est à gauche, mets-toi à droite 💞'}}
+function bhalf(f){if(!f)return;const img=new Image();img.onload=()=>{const sc=img.width/HW,out=[];for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=HW;c.height=FH;c.getContext('2d').drawImage(img,0,i*FH*sc,img.width,FH*sc,0,0,HW,FH);out.push(c.toDataURL('image/jpeg',.92))}bduo=out;bmode(1)};img.onerror=()=>alert('Image illisible 🙏');img.src=URL.createObjectURL(f)}
+async function bpaste(){try{const it=await navigator.clipboard.read();for(const i of it){const t=i.types.find(x=>x.startsWith('image/'));if(t){bhalf(await i.getType(t));return}}alert('Pas d\'image copiée 📋')}catch(e){alert('Copie la moitié puis réessaie, ou utilise « Avec une moitié reçue » 📋')}}
+async function bstart(){if(busy||!BS)return;if(cred()<PRICE){$('bnope').innerHTML=`<div class="q" style="width:min(340px,92vw);margin:10px auto">Il te faut ${PRICE} Imcredits 🪙<br>${EARN_TXT}<br><button class="btn" onclick="bclose();games()">🎮 Aller jouer</button></div>`;return}$('bnope').innerHTML='';localStorage.vcred=cred()-PRICE;paintCoins();busy=true;bshots=[];$('bout').innerHTML='';$('bgo').disabled=true;const P=[...POSES].sort(()=>Math.random()-.5);
 for(let k=0;k<4;k++){$('bpose').textContent=`Photo ${k+1}/4 · ${P[k]}`;for(const n of[3,2,1]){$('bcd').textContent=n;await bw(800)}$('bcd').textContent='';
-const v=$('bv'),c=document.createElement('canvas'),W=600,H=450;c.width=W;c.height=H;const x=c.getContext('2d');const vw=v.videoWidth,vh=v.videoHeight,r=W/H;let sw=vw,sh=vw/r;if(sh>vh){sh=vh;sw=vh*r}
+if(bduo)$('bgh').src=bduo[k];const v=$('bv'),c=document.createElement('canvas'),W=bduo?HW:600,H=bduo?FH:450;c.width=W;c.height=H;const x=c.getContext('2d');const vw=v.videoWidth,vh=v.videoHeight,r=W/H;let sw=vw,sh=vw/r;if(sh>vh){sh=vh;sw=vh*r}
 x.filter=BF[bf].f;x.translate(W,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);bshots.push(c);
 const fl=$('bfl');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}await bw(700)}
+if(bduo){const G=await Promise.all(bduo.map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u})));bshots=bshots.map((m,i)=>{const c=document.createElement('canvas');c.width=FW;c.height=FH;const x=c.getContext('2d');x.drawImage(G[i],0,0,HW,FH);x.drawImage(m,HW,0);return c})}
 $('bth').classList.remove('open');$('bpose').textContent='Ça imprime… 🖨️';await bw(1100);
-const F=BF[bf],S=document.createElement('canvas'),W=640,pad=36,ph=450*(W-2*pad)/600,H=pad+4*(ph+20)+150;S.width=W;S.height=H;const x=S.getContext('2d');
+const F=BF[bf],S=document.createElement('canvas'),W=640,pad=36,ph=(bduo?FH/FW:450/600)*(W-2*pad),H=pad+4*(ph+20)+150;S.width=W;S.height=H;const x=S.getContext('2d');
 const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,F.bg[0]);g.addColorStop(1,F.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
 bshots.forEach((c,i)=>{const y=pad+i*(ph+20);x.fillStyle='#fff';x.fillRect(pad-6,y-6,W-2*pad+12,ph+12);x.drawImage(c,pad,y,W-2*pad,ph)});
 x.font='44px serif';x.textAlign='center';[[pad+8,pad+20],[W-pad-14,pad+ph+10],[pad+14,pad+2*(ph+20)+ph-6],[W-pad-10,pad+3*(ph+20)+30]].forEach((p,i)=>{x.save();x.translate(p[0],p[1]);x.rotate((i%2?.25:-.25));x.fillStyle=bf=='nb'?'#222':'#fff';x.fillText(F.st[i],0,14);x.restore()});
-const dt=new Date().toLocaleDateString('fr-FR');x.fillStyle=bf=='nb'?'#222':'#fff';x.font='700 46px Fredoka, sans-serif';x.fillText('Le monde de Vava',W/2,H-82);x.font='600 28px Fredoka, sans-serif';x.fillText('💖 '+dt+' 💖',W/2,H-38);
+const dt=new Date().toLocaleDateString('fr-FR');x.fillStyle=bf=='nb'?'#222':'#fff';x.font='700 46px Fredoka, sans-serif';x.fillText(bduo?'Nous deux 💞':'Le monde de Vava',W/2,H-82);x.font='600 28px Fredoka, sans-serif';x.fillText('💖 '+dt+' 💖',W/2,H-38);
 const url=S.toDataURL('image/jpeg',.9);$('bout').innerHTML=`<div class="drop"><img src="${url}" id="bimg"></div><p class="pose">Ta bande est sortie ✨</p><button class="btn" onclick="bshare()">💾 Enregistrer / Partager</button>`;
 $('bpose').textContent='Encore ? 📸';setTimeout(()=>$('bth').classList.add('open'),2400);$('bgo').disabled=false;busy=false;setTimeout(()=>$('bout').scrollIntoView({behavior:'smooth'}),600)}
 async function bshare(){const u=$('bimg').src;const b=await (await fetch(u)).blob();const f=new File([b],'photomaton-vava.jpg',{type:'image/jpeg'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Photomaton 💖'});return}catch(e){if(e.name=='AbortError')return}}
 const a=document.createElement('a');a.href=u;a.download='photomaton-vava.jpg';document.body.appendChild(a);a.click();a.remove()}
+
+
+// ---- Imcredits ----
+const PRICE=5,CAP=15;function cred(){if(localStorage.vcred==null)localStorage.vcred=25;return +localStorage.vcred}
+function coinHTML(){return `<span class="coin"><b>I</b>${cred()} Imcredits</span>`}
+function paintCoins(){document.querySelectorAll('.coinbox').forEach(e=>e.innerHTML=coinHTML())}
+function earn(n){const d=new Date().toDateString();let t=JSON.parse(localStorage.vcredday||'{}');if(t.d!=d)t={d,n:0};const g=Math.max(0,Math.min(n,CAP-t.n));t.n+=g;localStorage.vcredday=JSON.stringify(t);localStorage.vcred=cred()+g;paintCoins();return{g,capped:g<n}}
+function reward(k,sc){if(k=='pommes')return sc>=60?6:sc>=30?3:0;if(k=='nuages')return sc>=500?6:sc>=200?3:0;if(k=='cache')return sc==5?4:sc==4?2:0;if(k=='memo')return sc>=16?5:sc>=12?2:0;return 0}
+const EARN_TXT='<b>Comment gagner des Imcredits :</b><br>🍎 Pommes : 30 → +3, 60 → +6<br>☁️ Nuages : 200 → +3, 500 → +6<br>🌳 Cache-cache : 4/5 → +2, 5/5 → +4<br>🃏 Memory : en 18 coups max → +2, 14 max → +5<br><span class="small">Max 15 gagnés par jour</span>';
 
 function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
 function goPet(){['quiz','hatch','app'].forEach(x=>$(x).classList.add('hide'));$('pet').classList.remove('hide');scrollTo(0,0);drawPet()}
