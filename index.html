@@ -231,7 +231,7 @@ function resetPB(){$('res').classList.add('hide');$('stage').classList.add('hide
 
 // ---- quiz + pony ----
 const show0=show;
-function start(){$('gate').classList.add('hide');C=D.c;profBar();if(IMR&&!LS.vpony){const t=Date.now();LS.vpony=JSON.stringify({n:'Jack',born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70},look:{body:'#5b7fd6',legs:'#4466bf',mane:'#1f2a4d',wings:1}})}if(LS.vpony)goPet();else if(LS.vquiz)goHatch(+LS.vquiz);else quiz()}
+function start(){$('gate').classList.add('hide');C=D.c;profBar();if(!IMR){let cur=null;try{cur=JSON.parse(LS.vpony||'null')}catch(e){}if(cur&&cur.n=='Jack'){if(!localStorage.getItem('imr_vpony'))localStorage.setItem('imr_vpony',LS.vpony);cur=null}if(!cur&&!LS.vvseed){const t=Date.now();LS.vpony=JSON.stringify({n:'Pouliche de Vava',born:t-4*864e5,last:t,s:{faim:99,sommeil:100,joie:100,proprete:100,jeu:100},look:{body:'#bfe6ff',legs:'#9fd4f7',mane:'#5b2a6e',wings:2}});let o=[];try{o=JSON.parse(LS.vown||'[]')}catch(e){}if(!o.includes('wings_rb'))o.push('wings_rb');LS.vown=JSON.stringify(o);LS.vvseed=1}}if(IMR&&!LS.vpony){const t=Date.now();LS.vpony=JSON.stringify({n:'Jack',born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70},look:{body:'#5b7fd6',legs:'#4466bf',mane:'#1f2a4d',wings:1}})}if(LS.vpony)goPet();else if(LS.vquiz)goHatch(+LS.vquiz);else quiz()}
 let qi=0,qs=0;function quiz(){$('quiz').classList.remove('hide');qi=0;qs=0;askQ()}
 function askQ(){const Q=C.quiz;$('qbar').style.width=(qi/Q.length*100)+'%';if(qi>=Q.length){LS.vquiz=qs;$('quiz').classList.add('hide');goHatch(qs);return}
 const q=Q[qi];$('qbox').innerHTML=`<div class="small">Question ${qi+1}/${Q.length}</div><h3>${q.q}</h3>`+q.o.map((o,i)=>`<button class="opt" onclick="ans(this,${i})">${o}</button>`).join('')}
