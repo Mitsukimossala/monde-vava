@@ -84,6 +84,36 @@ section{max-width:560px;margin:0 auto;padding:10px 14px 6px}h2{text-align:center
 .pose{color:#fff;font:600 1rem Fredoka;min-height:1.4em;margin:6px}
 footer{text-align:center;padding:20px 0 50px}
 .fx{position:fixed;pointer-events:none;z-index:0;animation:fall linear infinite;top:-30px}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+/* ---- polish v2 ---- */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior-y:none}
+#app,#pet,#quiz,#hatch{position:relative;z-index:1}
+.fx{z-index:0;opacity:.3!important;will-change:transform}
+nav{padding-top:calc(10px + env(safe-area-inset-top));scrollbar-width:none;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}
+nav a{transition:transform .15s,background .2s}nav a:active{transform:scale(.92);background:#ffe3f2}
+button,.btn,a.gift,.love,.acts button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn,.acts button,nav a,.gcard,.bush,.chips button{transition:transform .14s cubic-bezier(.3,1.6,.6,1),box-shadow .2s,filter .2s}
+.btn:active,.acts button:active,.gcard:active,.bush:active,.chips button:active{transform:scale(.93);filter:brightness(1.05)}
+.btn{min-height:46px}.acts button{min-height:64px}
+.scr:not(.hide),#app:not(.hide),#gm:not(.hide){animation:scrIn .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes scrIn{from{transform:translateY(12px)}to{transform:none}}
+#pimg .pony{animation:idle 3.2s ease-in-out infinite;transform-origin:50% 90%}
+#pimg .pony.bounce{animation:bo .6s cubic-bezier(.3,1.6,.6,1),idle 3.2s 0.6s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(1.015,.985)}}
+.bar i{transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.bar i.low{animation:lowp 1.2s ease-in-out infinite}@keyframes lowp{50%{opacity:.55}}
+section{opacity:1}section.rv{transform:translateY(26px) scale(.98);transition:transform .7s cubic-bezier(.2,.9,.3,1)}section.rv.in{transform:none}
+.gift{transition:transform .25s}.gift:active{transform:scale(.97)}.gift img{transition:transform 6s ease}.gift:hover img{transform:scale(1.06)}
+
+#next{animation:tick 2s ease-in-out infinite}@keyframes tick{50%{transform:scale(1.04)}}
+.egg{transition:transform .15s cubic-bezier(.3,1.6,.6,1)}.egg:active{transform:scale(.95)}
+#newpony .pony{animation:born .9s cubic-bezier(.3,1.6,.6,1) both}@keyframes born{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:none}}
+.tapfx{position:fixed;pointer-events:none;z-index:99;font-size:20px;animation:tapfx .9s ease-out forwards;will-change:transform,opacity}
+@keyframes tapfx{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--r));opacity:0}}
+
+input,select,textarea{font-size:16px!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.fx,.tapfx{display:none}section.rv{opacity:1;transform:none}}
 </style></head><body>
 <div id="gate"><div style="font-size:3rem">💖🦄</div><h1 class="rb">Le monde de Vava</h1><p>Le code, c'est notre date 💫</p>
 <input id="pw" inputmode="numeric" placeholder="jj/mm" autocomplete="off"><button class="btn" onclick="go()">Entrer ✨</button><div id="err"></div></div>
@@ -131,8 +161,9 @@ $('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gi
 $('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.img&&D.mlp?`<img src="${D.mlp[x.img]}" style="height:56px">`:x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
 drawTL();evLoad();paintCoins();themeApply();songLoad();hubMus();if(localStorage.vmus==1&&owned().includes('mus_box'))['touchend','click'].forEach(ev=>document.addEventListener(ev,function m1(){if(localStorage.vmus==1&&hasMus()&&!(AU&&!AU.paused&&AU.src!=SIL))music(1);document.removeEventListener(ev,m1)}));setInterval(evLoad,90000);
 $('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
-const u=JSON.parse(localStorage.vbons||'[]');$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
-function useBon(i){const u=JSON.parse(localStorage.vbons||'[]');if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbons=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
+const u=hubBons();$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useHubBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
+function hubBons(){let h=[];try{h=JSON.parse(localStorage.vbonsH||'[]')}catch(e){}try{const v=JSON.parse(localStorage.vbons||'[]');const n=v.filter(x=>typeof x=='number');if(n.length){n.forEach(x=>{if(!h.includes(x))h.push(x)});localStorage.vbonsH=JSON.stringify(h);localStorage.vbons=JSON.stringify(v.filter(x=>x&&typeof x=='object'))}}catch(e){}return h}
+function useHubBon(i){const u=hubBons();if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbonsH=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
 let mi=-1;function mot(){if(!C.mots.length){$('mots').classList.add('hide');document.querySelector('nav a[href="#mots"]').classList.add('hide');return}$('mots').classList.remove('hide');$('motbtn').classList.toggle('hide',C.mots.length<2);let j;do{j=Math.floor(Math.random()*C.mots.length)}while(j==mi&&C.mots.length>1);mi=j;const M=C.mots[j];$('mot').textContent=M.t||M;$('motl').innerHTML=M.l?`<a class="btn w" style="display:inline-block;text-decoration:none" href="${M.l}" target="_blank">🎧 Écouter la chanson</a>`:''}
 // Photomaton: frame 480x360, half 240. Half-image = 4 halves stacked (240x1440) + marker.
 const FW=480,FH=360,HW=240;let stream,mode,partner,shots=[],outBlob;
@@ -177,7 +208,7 @@ const cr=['M60 60 L75 75 L65 90','M60 60 L75 75 L65 90 L85 100 L80 115','M60 60 
 if(taps==5){e.classList.add('hide');$('htxt').textContent='🎉 Elle est née ! 🎉';$('newpony').innerHTML=ponySVG('heureux');$('nameit').classList.remove('hide')}}
 function nameP(){const n=$('pname').value.trim()||'Ponette';const t=Date.now();localStorage.vpony=JSON.stringify({n,born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70}});goPet()}
 const ST={faim:['🍓 Faim',6],sommeil:['😴 Sommeil',4],joie:['🤗 Câlins',5],proprete:['🫧 Propreté',3],jeu:['🎀 Jeu',5]};// points lost per hour
-function load(){const p=JSON.parse(localStorage.vpony);const h=(Date.now()-p.last)/36e5;for(const k in ST)p.s[k]=Math.max(0,p.s[k]-ST[k][1]*h);p.last=Date.now();localStorage.vpony=JSON.stringify(p);return p}
+function load(){const p=JSON.parse(localStorage.vpony);p.s=p.s||{};const now=Date.now();if(!(+p.last>0)||p.last>now)p.last=now;if(!(+p.born>0))p.born=now;const h=(now-p.last)/36e5;for(const k in ST){let v=+p.s[k];if(!isFinite(v))v=50;p.s[k]=Math.min(100,Math.max(0,v-ST[k][1]*h))}p.last=Date.now();localStorage.vpony=JSON.stringify(p);return p}
 const ACC={fleurs:'<g><circle cx="122" cy="52" r="7" fill="#ff7eb6"/><circle cx="136" cy="44" r="7" fill="#ffe46b"/><circle cx="150" cy="42" r="7" fill="#b48cff"/><circle cx="164" cy="46" r="7" fill="#7cc8ff"/><circle cx="176" cy="54" r="7" fill="#ff7eb6"/><g fill="#fff"><circle cx="122" cy="52" r="2.5"/><circle cx="136" cy="44" r="2.5"/><circle cx="150" cy="42" r="2.5"/><circle cx="164" cy="46" r="2.5"/><circle cx="176" cy="54" r="2.5"/></g></g>',tiare:'<g><path d="M124 54 q26 -14 52 0" stroke="#c99a00" stroke-width="4" fill="none"/><path d="M150 22 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1z" fill="#ffd84a" stroke="#c99a00" stroke-width="2"/><circle cx="150" cy="38" r="3" fill="#ff7eb6"/></g>',cape:'<path d="M128 120 q-40 -4 -70 30 q-10 30 10 50 q20 -30 60 -40z" fill="#b04a9a" stroke="#7a2a6e" stroke-width="2" opacity=".95"/>',cœurs:'<g fill="#ff4f9a"><path d="M200 40 c-6 -10 -20 -2 -12 8 l12 12 l12 -12 c8 -10 -6 -18 -12 -8z"/><path d="M222 70 c-4 -7 -14 -1 -8 5 l8 8 l8 -8 c6 -6 -4 -12 -8 -5z" opacity=".7"/></g>',nœud:'<g fill="#ff4f9a"><path d="M150 50 l-18 -12 l0 24z"/><path d="M150 50 l18 -12 l0 24z"/><circle cx="150" cy="50" r="6"/></g>',
 chapeau:'<g><ellipse cx="140" cy="50" rx="38" ry="8" fill="#8b5a3c"/><path d="M118 50 q2 -32 22 -32 q20 0 22 32z" fill="#a8693f"/><rect x="118" y="42" width="44" height="6" fill="#5b2a6e"/></g>',
 noël:'<g><path d="M110 56 q30 -50 66 -12 q-30 -4 -36 12z" fill="#e23b3b"/><rect x="106" y="50" width="56" height="12" rx="6" fill="#fff"/><circle cx="178" cy="44" r="8" fill="#fff"/></g>',
@@ -193,24 +224,24 @@ function setLook(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};i
 const GN={pommes:'🍎 Attrape les pommes',cache:'🌳 Cache-cache',nuages:'☁️ Saute les nuages',memo:'🃏 Memory'};
 function best(k){return +(localStorage['vbest_'+k]||0)}
 function games(){const g=$('gm');g.classList.remove('hide');g.innerHTML='<h1 class="rb">Jouer avec elle 🎮</h1><div class="coinbox">'+coinHTML()+'</div><p class="small" style="max-width:320px">'+EARN_TXT+'</p>'+Object.entries(GN).map(([k,t])=>`<button class="btn" style="width:min(320px,90vw)" onclick="G_${k}()">${t}<br><small>Record : ${best(k)}</small></button>`).join('')+'<br><button class="btn w" onclick="closeG()">Retour</button>'}
-function closeG(){$('gm').classList.add('hide');$('gm').innerHTML='';drawPet()}
+function closeG(){$('gm').querySelectorAll('canvas').forEach(c=>c.dead=1);$('gm').classList.add('hide');$('gm').innerHTML='';drawPet()}
 function endG(k,score,txt){const p=load();p.s.jeu=Math.min(100,p.s.jeu+25);p.s.joie=Math.min(100,p.s.joie+10);localStorage.vpony=JSON.stringify(p);
-const rw=reward(k,score),er=rw?earn(rw):{g:0};const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><p class="mood">${er.g?'+'+er.g+' Imcredits 🪙':(rw&&er.capped?'Plafond du jour atteint (15) 🪙':'Pas d\'Imcredits cette fois, vise plus haut 💪')}</p><div class="coinbox">${coinHTML()}</div><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
+const rw=reward(k,score),er=rw?earn(rw):{g:0};const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><p class="mood">${INF?(rw?'Bien joué, palier atteint 🏆':'Vise plus haut la prochaine fois 💪'):(er.g?'+'+er.g+' Imcredits 🪙':(rw&&er.capped?'Plafond du jour atteint (15) 🪙':'Pas d\'Imcredits cette fois, vise plus haut 💪'))}</p><div class="coinbox">${coinHTML()}</div><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
 function ponyImg(){const p=JSON.parse(localStorage.vpony),i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));return i}
 function cv(w,h){$('gm').innerHTML='<div class="mood" id="ghud"></div>';const c=document.createElement('canvas');const W=Math.min(360,innerWidth-28);c.width=w;c.height=h;c.style.width=W+'px';c.style.height=(W*h/w)+'px';$('gm').appendChild(c);
-const q=document.createElement('button');q.className='btn w';q.textContent='Quitter';q.onclick=()=>{c.dead=1;games()};$('gm').appendChild(q);return c}
-window.G_pommes=function(){const c=cv(360,480),x=c.getContext('2d'),im=ponyImg();let px=180,sc=0,miss=0,A=[],t=0;
+const q=document.createElement('button');q.className='btn w';q.textContent='Quitter';q.onclick=()=>{c.dead=1;games()};c.addEventListener('contextmenu',e=>e.preventDefault());$('gm').appendChild(q);return c}
+window.G_pommes=function(){const c=cv(360,480),x=c.getContext('2d'),im=ponyImg();let px=180,sc=0,miss=0,A=[],t=0,LT=0,AC=0;
 const mv=e=>{const r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;px=cx/r.width*360;e.preventDefault()};c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchstart',mv,{passive:false});c.addEventListener('mousemove',mv);
-(function f(){if(c.dead)return;t++;if(t%Math.max(18,45-sc)==0)A.push({x:20+Math.random()*320,y:-20,v:2+Math.random()*1.5+sc/15,g:Math.random()<.1});x.clearRect(0,0,360,480);
+(function f(ts){if(c.dead||!document.body.contains(c))return;if(ts!==undefined){AC+=Math.min(100,ts-(LT||ts));LT=ts}if(AC<16.6){requestAnimationFrame(f);return}AC=Math.min(AC-16.6,33);t++;if(t%Math.max(18,45-sc)==0)A.push({x:20+Math.random()*320,y:-20,v:2+Math.random()*1.5+sc/15,g:Math.random()<.1});x.clearRect(0,0,360,480);
 x.font='30px serif';for(const a of A){a.y+=a.v;x.fillText(a.g?'🍏':'🍎',a.x-15,a.y)}x.drawImage(im,px-50,380,100,100);
 A=A.filter(a=>{if(a.y>380&&a.y<440&&Math.abs(a.x-px)<45){sc+=a.g?3:1;return false}if(a.y>490){miss++;return false}return true});
 $('ghud').textContent=`🍎 ${sc} · ${'❤️'.repeat(Math.max(0,3-miss))}`;if(miss>=3){c.dead=1;endG('pommes',sc,sc+' pommes attrapées 🍎');return}requestAnimationFrame(f)})()}
-window.G_cache=function(){let round=0,sc=0;const go=()=>{if(round>=5){endG('cache',sc,sc+'/5 trouvée'+(sc>1?'s':'')+' 🌳');return}round++;const h=Math.floor(Math.random()*9);let tries=2;
+window.G_cache=function(){let round=0,sc=0;const go=()=>{if(round>=5){endG('cache',sc,sc+'/5 trouvée'+(sc>1?'s':'')+' 🌳');return}round++;const h=Math.floor(Math.random()*9);let tries=2,done=false;
 $('gm').innerHTML=`<div class="mood">Manche ${round}/5 · Où elle se cache ? (${tries} essais)</div><div class="ggrid" style="grid-template-columns:repeat(3,1fr)">`+Array.from({length:9},(_,i)=>`<button class="bush" data-i="${i}">🌳</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
-$('gm').querySelectorAll('.bush').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==h){const p=JSON.parse(localStorage.vpony);b.innerHTML=`<div style="width:100%">${ponySVG('heureux',false,p.look)}</div>`;b.style.background='#fff';sc++;setTimeout(go,900)}else{b.textContent='🍂';b.disabled=true;tries--;if(tries<=0){$('gm').querySelectorAll('.bush')[h].textContent='🦄';setTimeout(go,900)}else $('gm').querySelector('.mood').textContent=`Manche ${round}/5 · Raté ! encore ${tries} essai`}})};go()}
-window.G_nuages=function(){const c=cv(360,240),x=c.getContext('2d'),im=ponyImg();let y=170,vy=0,O=[],t=0,sc=0,sp=4;
+$('gm').querySelectorAll('.bush').forEach(b=>b.onclick=()=>{if(done||b.disabled)return;const i=+b.dataset.i;if(i==h){done=true;const p=JSON.parse(localStorage.vpony);b.innerHTML=`<div style="width:100%">${ponySVG('heureux',false,p.look)}</div>`;b.style.background='#fff';sc++;setTimeout(go,900)}else{b.textContent='🍂';b.disabled=true;tries--;if(tries<=0){done=true;$('gm').querySelectorAll('.bush')[h].textContent='🦄';setTimeout(go,900)}else $('gm').querySelector('.mood').textContent=`Manche ${round}/5 · Raté ! encore ${tries} essai`}})};go()}
+window.G_nuages=function(){const c=cv(360,240),x=c.getContext('2d'),im=ponyImg();let y=170,vy=0,O=[],t=0,sc=0,sp=4,LT=0,AC=0;
 const jump=e=>{if(e)e.preventDefault();if(y>=170)vy=-11};c.addEventListener('touchstart',jump,{passive:false});c.addEventListener('mousedown',jump);
-(function f(){if(c.dead)return;t++;sc=Math.floor(t/6);sp=4+t/600;vy+=.6;y=Math.min(170,y+vy);if(t%Math.max(45,95-Math.floor(t/120))==0||(O.length==0&&t>40))O.push({x:380,w:28+Math.random()*18,h:20+Math.random()*22});
+(function f(ts){if(c.dead||!document.body.contains(c))return;if(ts!==undefined){AC+=Math.min(100,ts-(LT||ts));LT=ts}if(AC<16.6){requestAnimationFrame(f);return}AC=Math.min(AC-16.6,33);t++;sc=Math.floor(t/6);sp=4+t/600;vy+=.6;y=Math.min(170,y+vy);if(t%Math.max(45,95-Math.floor(t/120))==0||(O.length==0&&t>40))O.push({x:380,w:28+Math.random()*18,h:20+Math.random()*22});
 x.clearRect(0,0,360,240);x.fillStyle='#7fe0b0';x.fillRect(0,230,360,10);x.font='14px Fredoka';x.fillStyle='#5b2a6e';x.fillText(sc,320,20);
 for(const o of O){o.x-=sp;x.font=o.h+12+'px serif';x.fillText('☁️',o.x,230)}O=O.filter(o=>o.x>-50);x.drawImage(im,20,y-10,60,60);
 if(O.some(o=>o.x<62&&o.x+o.w>34&&y+45>230-o.h)){c.dead=1;endG('nuages',sc,sc+' points ☁️');return}$('ghud').textContent='Tape pour sauter ☁️ '+sc;requestAnimationFrame(f)})()}
@@ -279,12 +310,12 @@ const a=document.createElement('a');a.href=u;a.download='photomaton-vava.jpg';do
 
 
 // ---- Imcredits ----
-const PRICE=5,CAP=15;function cred(){localStorage.vcred=999999;return 999999}
+const PRICE=5,CAP=15,INF=true;function cred(){localStorage.vcred=999999;return 999999}
 function coinHTML(){const t=localStorage.vtitle&&SHOP[localStorage.vtitle];return `<span class="coin"><b>I</b>∞ Imcredits${+localStorage.vx2>Date.now()?' ⚡':''}</span>${t?`<br><span class="small" style="font-weight:700">${t.t}</span>`:''}`}
 function paintCoins(){document.querySelectorAll('.coinbox').forEach(e=>e.innerHTML=coinHTML())}
 function earn(n){const d=new Date().toDateString();let t=JSON.parse(localStorage.vcredday||'{}');if(t.d!=d)t={d,n:0};const x2=+localStorage.vx2>Date.now(),cap=x2?CAP*2:CAP;n=x2?n*2:n;const g=Math.max(0,Math.min(n,cap-t.n));t.n+=g;localStorage.vcredday=JSON.stringify(t);localStorage.vcred=cred()+g;paintCoins();return{g,capped:g<n}}
 function reward(k,sc){if(k=='pommes')return sc>=60?6:sc>=30?3:0;if(k=='nuages')return sc>=500?6:sc>=200?3:0;if(k=='cache')return sc==5?4:sc==4?2:0;if(k=='memo')return sc>=16?5:sc>=12?2:0;return 0}
-const EARN_TXT='<b>Comment gagner des Imcredits :</b><br>🍎 Pommes : 30 → +3, 60 → +6<br>☁️ Nuages : 200 → +3, 500 → +6<br>🌳 Cache-cache : 4/5 → +2, 5/5 → +4<br>🃏 Memory : en 18 coups max → +2, 14 max → +5<br><span class="small">Max 15 gagnés par jour</span>';
+const EARN_TXT=INF?'<b>Imcredits illimités ∞</b><br>Joue pour faire plaisir à ta pouliche et battre tes records 🏆':'<b>Comment gagner des Imcredits :</b><br>🍎 Pommes : 30 → +3, 60 → +6<br>☁️ Nuages : 200 → +3, 500 → +6<br>🌳 Cache-cache : 4/5 → +2, 5/5 → +4<br>🃏 Memory : en 18 coups max → +2, 14 max → +5<br><span class="small">Max 15 gagnés par jour</span>';
 
 
 // ---- boutique ----
@@ -324,7 +355,7 @@ const CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]];const MEL=[[76,79,81,79],
 const B=.42;let t=MB.currentTime+.15;const loop=()=>{if(!MB)return;for(let bar=0;bar<8;bar++){const c=CH[bar%4];note(c[0]-12,t,B*4,'triangle',.11);c.forEach((m,k)=>note(m,t+k*B*.5+B*2,B*2,'triangle',.035));MEL[bar].forEach((m,k)=>note(m,t+k*B,B*1.6,'sine',.09));t+=B*4}MBt=setTimeout(loop,(t-MB.currentTime-1.5)*1000)};loop()}
 
 function owned(){return JSON.parse(localStorage.vown||'[]')}
-function bons(){return JSON.parse(localStorage.vbons||'[]')}
+function bons(){hubBons();try{return JSON.parse(localStorage.vbons||'[]').filter(x=>x&&typeof x=='object')}catch(e){return[]}}
 const CATS=[['p','🦄 Pouliche'],['c','🐾 Compagnons'],['f','📸 Photomaton'],['t','🎨 Thèmes'],['b','🎟️ Bons'],['m','💌 Mots'],['x','🎁 Mystère'],['o','⚡ Boosts'],['r','🏆 Titres'],['u','🎵 Musique'],['w','🎒 Mes trucs']];let scat='p';
 function sprev(k){const v=SHOP[k],L=Object.assign({},(JSON.parse(localStorage.vpony||'{}').look)||{});
 if(v.s=='p'||v.s=='c'){if(v.body){L.body=v.body;L.legs=LEGS[v.body]}if(v.mane)L.mane=v.mane;if(k.startsWith('acc_'))L.acc=k.slice(4);if(k=='wings_rb')L.wings=2;if(v.pet)L.pet=v.pet;return ponySVG('heureux',false,L)}
@@ -390,4 +421,13 @@ return `<svg class="pony" viewBox="0 0 230 230"><ellipse cx="115" cy="212" rx="7
 ${L.horn?`<g><path d="M150 60 l14 -44 l6 46z" fill="#fff3a8" stroke="#e0b84a" stroke-width="2.5" stroke-linejoin="round"/><path d="M156 46 l9 3 M159 34 l8 3" stroke="#e0b84a" stroke-width="2"/></g>`:''}${eye}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}${L.pet?`<text x="20" y="262" font-size="46">${L.pet}</text>`:''}</svg>`}
 
 try{if(localStorage.vcode){$('pw').value=localStorage.vcode;go()}}catch(e){}
+</script><script>
+(function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const E=['💖','✨','💜','🌸','⭐'];
+document.addEventListener('pointerdown',e=>{if(RM)return;const t=e.target.closest('button,.btn,.acts button,.egg,.gift,.love,nav a,.bush,.gcard');if(!t||t.closest('canvas'))return;
+const n=t.closest('.acts')||t.classList.contains('egg')?6:3;for(let i=0;i<n;i++){const d=document.createElement('div');d.className='tapfx';d.textContent=E[(Math.random()*E.length)|0];
+const a=Math.random()*Math.PI*2,r=40+Math.random()*40;d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',(Math.sin(a)*r-30)+'px');d.style.setProperty('--r',(Math.random()*60-30)+'deg');document.body.appendChild(d);setTimeout(()=>d.remove(),950)}},{passive:true});
+if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});
+const arm=()=>document.querySelectorAll('#app section').forEach((s,i)=>{if(i>0&&!s.classList.contains('in')&&!s.classList.contains('rv')){s.classList.add('rv');io.observe(s)}});setTimeout(arm,300);new MutationObserver(arm).observe(document.body,{attributes:true,subtree:false,childList:false})}
+document.querySelectorAll('img').forEach(i=>{i.decoding='async'})})();
 </script></body></html>
