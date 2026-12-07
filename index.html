@@ -344,14 +344,14 @@ const a=document.createElement('a');a.href=u;a.download='photomaton-vava.jpg';do
 
 
 // ---- Imcredits ----
-const PRICE=5,CAP=40,GCAP=12,INF=false;try{if(LS.vimc==null)LS.vimc=20}catch(e){}function cred(){return Math.max(0,Math.floor(+LS.vimc||0))}
+const PRICE=5,CAP=1e9,GCAP=1e9,INF=false;try{if(LS.vimc==null)LS.vimc=20}catch(e){}function cred(){return Math.max(0,Math.floor(+LS.vimc||0))}
 function coinHTML(){const t=LS.vtitle&&SHOP[LS.vtitle];return `<span class="coin"><b>I</b>${cred()} Imcredits${+LS.vx2>Date.now()?' ⚡':''}</span>${t?`<br><span class="small" style="font-weight:700">${t.t}</span>`:''}`}
 function paintCoins(){document.querySelectorAll('.coinbox').forEach(e=>e.innerHTML=coinHTML())}
 function dayT(){const d=new Date().toDateString();let t={};try{t=JSON.parse(LS.vcredday||'{}')}catch(e){}if(t.d!=d)t={d,n:0};t.g=t.g||{};return t}
 function earn(n,k){const t=dayT(),x2=+LS.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;n=x2?n*2:n;const gk=k?(t.g[k]||0):0;const g=Math.max(0,Math.min(n,cap-t.n,k?gc-gk:n));t.n+=g;if(k)t.g[k]=gk+g;LS.vcredday=JSON.stringify(t);LS.vimc=cred()+g;paintCoins();return{g,capped:g<n,gcap:k&&gk+g>=gc}}
 const RW={pommes:[15,30,60],nuages:[150,300,500],cache:[3,4,5],memo:[10,14,18],coeurs:[15,25,35],rythme:[30,50,70],taquin:[1,90,115],mots:[30,50,80],quiz:[5,7,8]};
 function reward(k,sc){const r=RW[k];if(!r)return 0;return sc>=r[2]?6:sc>=r[1]?4:sc>=r[0]?2:0}
-const EARN_TXT='<b>Comment gagner des Imcredits :</b> joue ! Chaque jeu donne 🥉 +2, 🥈 +4 ou 🥇 +6 selon ton score.<br><span class="small">Max '+GCAP+' par jeu et '+CAP+' par jour (x2 avec le boost ⚡). Ça repart à zéro à minuit.</span>';
+const EARN_TXT='<b>Comment gagner des Imcredits :</b> joue ! Chaque jeu donne 🥉 +2, 🥈 +4 ou 🥇 +6 selon ton score.';
 
 
 // ---- boutique ----
@@ -451,6 +451,26 @@ const BUNNY='<g transform="translate(2 152) scale(.95)"><g><animateTransform att
 '<circle cx="32" cy="34" r="16" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><circle cx="26" cy="33" r="3" fill="#3b1f4a"/><circle cx="38" cy="33" r="3" fill="#3b1f4a"/><circle cx="27" cy="32" r="1" fill="#fff"/><circle cx="39" cy="32" r="1" fill="#fff"/>'+
 '<path d="M30 38 l2 2 l2 -2z" fill="#ff8fb8"/><circle cx="21" cy="39" r="3" fill="#ffc6de" opacity=".8"/><circle cx="43" cy="39" r="3" fill="#ffc6de" opacity=".8"/>'+
 '<ellipse cx="26" cy="66" rx="7" ry="4" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><ellipse cx="46" cy="66" rx="7" ry="4" fill="#fff" stroke="#e7d6ee" stroke-width="2"/></g></g>';
+const CAT='<g transform="translate(2 152) scale(.95)"><ellipse cx="34" cy="68" rx="26" ry="5" fill="#0001"/>'+
+'<path d="M58 58 q18 -4 12 -26" stroke="#f4a259" stroke-width="7" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 58 58;-14 58 58;0 58 58;10 58 58;0 58 58" dur="2.4s" repeatCount="indefinite"/></path>'+
+'<ellipse cx="40" cy="54" rx="22" ry="15" fill="#f4a259"/><ellipse cx="26" cy="66" rx="7" ry="4" fill="#fff"/><ellipse cx="46" cy="66" rx="7" ry="4" fill="#fff"/>'+
+'<g><animateTransform attributeName="transform" type="rotate" values="0 30 34;0 30 34;-6 30 34;0 30 34" keyTimes="0;.6;.75;1" dur="3s" repeatCount="indefinite"/>'+
+'<path d="M17 26 l2 -16 l11 9z M43 26 l-2 -16 l-11 9z" fill="#f4a259"/><path d="M20 22 l1 -8 l6 5z M40 22 l-1 -8 l-6 5z" fill="#ffc6de"/>'+
+'<circle cx="30" cy="34" r="16" fill="#f4a259"/><path d="M22 22 l3 5 M30 19 v5 M38 22 l-3 5" stroke="#d9823a" stroke-width="2"/>'+
+'<g fill="#3b1f4a"><ellipse cx="24" cy="34" rx="2.6" ry="3.4"><animate attributeName="ry" values="3.4;3.4;.4;3.4" keyTimes="0;.9;.95;1" dur="3.5s" repeatCount="indefinite"/></ellipse><ellipse cx="36" cy="34" rx="2.6" ry="3.4"><animate attributeName="ry" values="3.4;3.4;.4;3.4" keyTimes="0;.9;.95;1" dur="3.5s" repeatCount="indefinite"/></ellipse></g>'+
+'<path d="M28 39 l2 2 l2 -2z" fill="#ff8fb8"/><path d="M14 38 h7 M14 42 l7 -2 M46 38 h-7 M46 42 l-7 -2" stroke="#7a4a2a" stroke-width="1"/><circle cx="20" cy="41" r="2.5" fill="#ffc6de" opacity=".8"/><circle cx="40" cy="41" r="2.5" fill="#ffc6de" opacity=".8"/></g></g>';
+const BIRD='<g transform="translate(6 150) scale(.95)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0;0 0" keyTimes="0;.15;.3;1" dur="1.8s" repeatCount="indefinite"/><ellipse cx="34" cy="70" rx="18" ry="4" fill="#0001"/>'+
+'<path d="M14 50 l-10 4 l10 4z" fill="#5aa9e6"/><ellipse cx="32" cy="48" rx="20" ry="18" fill="#7cc8ff"/><ellipse cx="36" cy="54" rx="11" ry="10" fill="#fff6d6"/>'+
+'<path d="M24 46 q-8 10 4 14 q6 -6 -4 -14z" fill="#5aa9e6"><animateTransform attributeName="transform" type="rotate" values="0 26 46;-25 26 46;0 26 46" dur=".5s" repeatCount="indefinite"/></path>'+
+'<circle cx="40" cy="42" r="3" fill="#3b1f4a"/><circle cx="41" cy="41" r="1" fill="#fff"/><path d="M50 44 l8 3 l-8 3z" fill="#ffb347"/><circle cx="44" cy="50" r="2.5" fill="#ffc6de" opacity=".8"/>'+
+'<path d="M28 66 v5 M38 66 v5" stroke="#ffb347" stroke-width="2.5"/><path d="M30 30 q2 -6 6 -4" stroke="#5aa9e6" stroke-width="2" fill="none"/></g></g>';
+const BUTTERFLY='<g transform="translate(6 140)"><g><animateTransform attributeName="transform" type="translate" values="0 0;6 -8;0 -4;-4 -9;0 0" dur="4s" repeatCount="indefinite"/>'+
+'<g><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".6s" repeatCount="indefinite" additive="sum"/><g transform="translate(-30 0)"></g></g>'+
+'<g transform="translate(32 40)"><g><animateTransform attributeName="transform" type="scale" values="1 1;.25 1;1 1" dur=".6s" repeatCount="indefinite"/>'+
+'<path d="M0 0 q-26 -26 -24 -4 q2 10 24 4z M0 0 q-20 22 -16 6 q2 -6 16 -6z" fill="#ff9ec8" stroke="#b48cff" stroke-width="2"/><path d="M0 0 q26 -26 24 -4 q-2 10 -24 4z M0 0 q20 22 16 6 q-2 -6 -16 -6z" fill="#ff9ec8" stroke="#b48cff" stroke-width="2"/>'+
+'<circle cx="-12" cy="-6" r="3" fill="#ffe46b"/><circle cx="12" cy="-6" r="3" fill="#ffe46b"/></g>'+
+'<ellipse cx="0" cy="2" rx="3" ry="11" fill="#5b2a6e"/><path d="M-1 -8 q-4 -8 -7 -9 M1 -8 q4 -8 7 -9" stroke="#5b2a6e" stroke-width="1.5" fill="none"/></g></g></g>';
+const PETS={'🐰':BUNNY,'🐱':CAT,'🐦':BIRD,'🦋':BUTTERFLY};
 function ponySVG(m,dirty,L){L=L||{};const B=L.body||'#ffb3d9',LG=L.legs||'#ff9ec8',MN=L.mane||'#e0457b';const eye=m=='fatigue'?'<path d="M128 92 q8 6 16 0" stroke="#3b1f4a" stroke-width="4" fill="none"/>':(L.aj?'<ellipse cx="136" cy="92" rx="9" ry="12" fill="#2e9e4a"/><circle cx="136" cy="94" r="5" fill="#1b3a1f"/>':'<ellipse cx="136" cy="92" rx="9" ry="12" fill="#3b1f4a"/>')+'<circle cx="139" cy="87" r="4" fill="#fff"/>';
 const mouth=m=='triste'?'<path d="M150 124 q-8 -7 -16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>':'<path d="M134 120 q8 8 16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>';
 const mud=dirty?'<circle cx="80" cy="150" r="9" fill="#a1785c" opacity=".7"/><circle cx="105" cy="165" r="6" fill="#a1785c" opacity=".7"/><circle cx="150" cy="105" r="5" fill="#a1785c" opacity=".7"/>':'';
@@ -462,7 +482,7 @@ return `<svg class="pony" viewBox="0 0 230 230"><ellipse cx="115" cy="212" rx="7
 <ellipse cx="140" cy="100" rx="45" ry="42" fill="${B}"/><path d="M118 62 l-6 -24 l18 18z" fill="${B}"/>
 
 <g fill="${MN}"><circle cx="120" cy="62" r="16"/><circle cx="142" cy="55" r="15"/><circle cx="163" cy="62" r="12"/><circle cx="102" cy="76" r="16"/><circle cx="92" cy="98" r="15"/><circle cx="96" cy="120" r="14"/><circle cx="104" cy="140" r="11"/></g>
-${L.horn?`<g><path d="M150 60 l14 -44 l6 46z" fill="#fff3a8" stroke="#e0b84a" stroke-width="2.5" stroke-linejoin="round"/><path d="M156 46 l9 3 M159 34 l8 3" stroke="#e0b84a" stroke-width="2"/></g>`:''}${eye}${L.aj?'<g fill="#c46a1a"><circle cx="150" cy="104" r="1.8"/><circle cx="156" cy="100" r="1.8"/><circle cx="162" cy="104" r="1.8"/></g><rect x="26" y="182" width="16" height="7" rx="3" fill="#e0262e"/><rect x="96" y="132" width="16" height="7" rx="3" fill="#e0262e"/><g fill="#8a5a2b" stroke="#5e3b17" stroke-width="2"><ellipse cx="138" cy="58" rx="50" ry="10"/><path d="M112 56 q2 -30 26 -30 q24 0 26 30z"/></g><path d="M113 50 h50" stroke="#5e3b17" stroke-width="4"/>':''}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}${L.pet=='🐰'?BUNNY:L.pet?`<text x="8" y="222" font-size="40">${L.pet}</text>`:''}</svg>`}
+${L.horn?`<g><path d="M150 60 l14 -44 l6 46z" fill="#fff3a8" stroke="#e0b84a" stroke-width="2.5" stroke-linejoin="round"/><path d="M156 46 l9 3 M159 34 l8 3" stroke="#e0b84a" stroke-width="2"/></g>`:''}${eye}${L.aj?'<g fill="#c46a1a"><circle cx="150" cy="104" r="1.8"/><circle cx="156" cy="100" r="1.8"/><circle cx="162" cy="104" r="1.8"/></g><rect x="26" y="182" width="16" height="7" rx="3" fill="#e0262e"/><rect x="96" y="132" width="16" height="7" rx="3" fill="#e0262e"/><g fill="#8a5a2b" stroke="#5e3b17" stroke-width="2"><ellipse cx="138" cy="58" rx="50" ry="10"/><path d="M112 56 q2 -30 26 -30 q24 0 26 30z"/></g><path d="M113 50 h50" stroke="#5e3b17" stroke-width="4"/>':''}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}${PETS[L.pet]?PETS[L.pet]:L.pet?`<text x="8" y="222" font-size="40">${L.pet}</text>`:''}</svg>`}
 
 // ================= V2 : jeux qui rapportent + cosmétiques =================
 let GT=[];function gclear(){GT.forEach(t=>{clearInterval(t);clearTimeout(t)});GT=[]}
@@ -472,7 +492,7 @@ coeurs:['💖','Attrape-cœurs','30 s pour taper les cœurs'],rythme:['🎵','Ry
 const NEW={coeurs:1,rythme:1,taquin:1,mots:1,quiz:1};
 function games(){gclear();const g=$('gm');g.classList.remove('hide');const t=dayT(),x2=+LS.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;
 g.innerHTML=`<div class="ghead"><button class="btn w" onclick="closeG()">←</button><h1 class="rb">Les jeux 🎮</h1><span class="coinbox">${coinHTML()}</span></div>
-<div class="gday"><div><b>Gagné aujourd'hui</b><span>${t.n} / ${cap} 🪙${x2?' ⚡':''}</span></div><div class="bar"><i style="width:${Math.min(100,t.n/cap*100)}%"></i></div><span class="small">Chaque jeu : 🥉 +2 · 🥈 +4 · 🥇 +6 (max ${gc}/jeu/jour)</span></div>
+<div class="gday"><div><b>Gagné aujourd'hui</b><span>${t.n} 🪙${x2?' ⚡':''}</span></div><span class="small">Chaque jeu : 🥉 +2 · 🥈 +4 · 🥇 +6 (sans limite)</span></div>
 <div class="ggames">${Object.keys(GI).map(k=>{const[e,n,d]=GI[k],got=t.g[k]||0,full=got>=gc;return `<button class="gcardx${full?' full':''}" onclick="G_${k}()">${NEW[k]?'<span class="gnew">Nouveau</span>':''}<span class="ge">${e}</span><b>${n}</b><span class="gd">${d}</span><span class="gr">${full?'✓ Max du jour':'+'+got+' / '+gc+' 🪙'}</span><span class="gb">🏆 ${best(k)}</span></button>`}).join('')}</div>
 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="closeG();shop()">🛍️ Boutique</button><button class="btn w" onclick="closeG();inv()">🎒 Mes affaires</button></div>`}
 const _closeG=closeG;closeG=function(){gclear();_closeG()};
