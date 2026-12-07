@@ -162,7 +162,7 @@ input,select,textarea{font-size:16px!important}
 <footer>💖 de ton copain, pour toi 💖</footer></div>
 <script>
 var PROF=null;try{PROF=localStorage.getItem('vprof')}catch(e){}if(PROF!='vava'&&PROF!='imran')PROF=null;
-var IMR=PROF=='imran';
+var IMR=PROF=='imran';try{if(!localStorage.getItem('vvfix2')){localStorage.setItem('vvfix2','1');let cur=null;try{cur=JSON.parse(localStorage.getItem('vpony')||'null')}catch(e){}if(cur&&cur.n=='Jack'&&!localStorage.getItem('imr_vpony'))localStorage.setItem('imr_vpony',JSON.stringify(cur));if(!(cur&&cur.look&&cur.look.body=='#bfe6ff')){const t=Date.now();localStorage.setItem('vpony',JSON.stringify({n:'Pouliche de Vava',born:t-4*864e5,last:t,s:{faim:99,sommeil:100,joie:100,proprete:100,jeu:100},look:{body:'#bfe6ff',legs:'#9fd4f7',mane:'#5b2a6e',wings:2}}));let o=[];try{o=JSON.parse(localStorage.getItem('vown')||'[]')}catch(e){}if(!o.includes('wings_rb'))o.push('wings_rb');localStorage.setItem('vown',JSON.stringify(o));localStorage.setItem('vvseed','1')}}}catch(e){}
 // Vava = clés d'origine (rien ne change sur son téléphone). Imran = clés préfixées "imr_".
 var LS=(function(){const G=['vcode','vprof'];const K=k=>(IMR&&!G.includes(k))?'imr_'+k:k;
 const f={getItem:k=>localStorage.getItem(K(k)),setItem:(k,v)=>localStorage.setItem(K(k),v),removeItem:k=>localStorage.removeItem(K(k))};
