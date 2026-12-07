@@ -792,7 +792,7 @@ function dbGet(path){return fetch(SYNC_URL+'/mv/'+path+'.json').then(r=>r.ok?r.j
 function dbSend(path,method,obj){return fetch(SYNC_URL+'/mv/'+path+'.json',{method,body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false)}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function duoModal(html){let d=$('duob');if(!d){d=document.createElement('div');d.id='duob';d.style.cssText='position:fixed;inset:0;z-index:40;overflow:auto;background:linear-gradient(170deg,#ffd6ec,#cfe8ff);text-align:center;padding:16px 10px 40px';document.body.appendChild(d)}d.innerHTML=html;d.classList.remove('hide');document.body.style.overflow='hidden'}
-function duoClose(){const d=$('duob');if(d)d.classList.add('hide');document.body.style.overflow='';if(MO.es){MO.es.close();MO.es=null}}
+function duoClose(){const d=$('duob');if(d)d.classList.add('hide');document.body.style.overflow='';if(MO.es){MO.es.close();MO.es=null}if(typeof GD!='undefined'&&GD.es){GD.es.close();GD.es=null}}
 // ---- petits mots ----
 async function sendMot(){if(!PROF)return;const t=prompt('Ton petit mot pour '+PN(OTH())+' 💌 (son poney le lui dira)','');if(!t||!t.trim())return;const ok=await dbSend('mots/'+OTH(),'POST',{f:PROF,t:t.trim().slice(0,200),ts:Date.now()});alert(ok?'Envoyé 💌 '+PN(OTH())+' le verra en ouvrant le site':'Pas de connexion 🙈 réessaie plus tard')}
 async function checkInbox(){if(!PROF||SYNC_URL.startsWith('__'))return;const last=+LS.vinbox||0;const[m,v]=await Promise.all([dbGet('mots/'+PROF),dbGet('visites/'+PROF)]);
@@ -814,7 +814,7 @@ function moDraw(){const s=MO.s;if(!s)return;const me=PROF,my=s.turn==me&&!s.win;
 const msg=s.win?(s.win=='nul'?'Match nul 🤝':(s.win==me?'Tu as gagné ! +10 Imcredits 🏆':PN(s.win)+' a gagné 😤 revanche ?')):(my?'À toi de jouer '+sym[me]:'Au tour de '+PN(s.turn)+'… ⏳');
 duoModal(`<h2 class="rb">⚔️ Morpion Vava vs Imran</h2><p><b>💖 Vava ${s.sc.vava||0}</b> — <b>${s.sc.imran||0} Imran 💙</b></p><p style="font-size:1.1rem">${msg}</p>
 <div style="display:grid;grid-template-columns:repeat(3,86px);gap:8px;justify-content:center;margin:12px auto">${s.b.map((c,i)=>`<button onclick="moPlay(${i})" style="height:86px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 10px #5b2a6e22;font-size:2.6rem;${!c&&my?'cursor:pointer':''}">${c?sym[c]:''}</button>`).join('')}</div>
-${s.win?'<button class="btn" onclick="moReset()">🔄 Nouvelle partie</button>':''} <button class="btn w" onclick="duoClose()">Sortir</button><p class="small">Ça marche en direct : chacun sur son téléphone, sur le site ouvert.</p>`);
+${s.win?'<button class="btn" onclick="moReset()">🔄 Nouvelle partie</button>':''} <button class="btn w" onclick="defi()">⬅️ Autres jeux</button><p class="small">Ça marche en direct : chacun sur son téléphone, sur le site ouvert.</p>`);
 if(s.win&&s.win==me){const tag=me+s.ts+s.b.join('');if(LS.vmopaid!=tag){LS.vmopaid=tag;LS.vimc=cred()+10;paintCoins()}}}
 async function morpion(){duoModal('<p>⚔️ Connexion…</p>');let s=await dbGet('jeu');if(!s||!s.b){s=moNew();await dbSend('jeu','PUT',s)}MO.s=s;moDraw();
 if(MO.es)MO.es.close();const es=new EventSource(SYNC_URL+'/mv/jeu.json');MO.es=es;const up=e=>{try{const m=JSON.parse(e.data);if(m.path=='/'){if(m.data)MO.s=m.data}else{const k=m.path.slice(1).split('/');if(k.length==1)MO.s[k[0]]=m.data;else if(k[0]=='b')MO.s.b[+k[1]]=m.data;else if(k[0]=='sc')MO.s.sc[k[1]]=m.data}if(e.type=='patch'&&m.path=='/'){}if(!$('duob').classList.contains('hide'))moDraw()}catch(x){}};
@@ -824,4 +824,35 @@ function moReset(){MO.s=moNew();dbSend('jeu','PUT',MO.s);moDraw()}
 // boutons
 (function(){const b=document.querySelector('button[onclick="room()"]');if(b)b.insertAdjacentHTML('afterend',' <button class="btn w" onclick="sendMot()">💌 Petit mot</button> <button class="btn w" onclick="morpion()">⚔️ Défi à deux</button>')})();
 const _start2=start;start=function(){_start2.apply(this,arguments);setTimeout(checkInbox,1500)};
+// ================= DÉFI À DEUX : menu + jeux en direct =================
+const GD={id:null,es:null,s:null,busy:0};
+const SYM={vava:'💖',imran:'💙'};
+function defi(){if(GD.es){GD.es.close();GD.es=null}if(MO.es){MO.es.close();MO.es=null}duoModal(`<h2 class="rb">⚔️ Défi à deux</h2><p class="small">Vava contre Imran, en direct, chacun sur son téléphone. Le gagnant gagne des Imcredits 🪙</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin:auto">${[['morpion()','❌⭕','Morpion','+10'],["gOpen('p4')",'🔴🟡','Puissance 4','+15'],["gOpen('pfc')",'✊✋✌️','Pierre-feuille-ciseaux','+10'],["gOpen('memo')",'🃏','Memory à deux','+15']].map(([f,e,n,c])=>`<button class="opt" style="padding:14px 8px;border-radius:20px" onclick="${f}"><div style="font-size:2rem">${e}</div><b>${n}</b><br><span class="small">${c} 🪙 au gagnant</span></button>`).join('')}</div><button class="btn w" onclick="duoClose()">Sortir</button>`)}
+function gPay(n,tag){if(LS.vgpaid!=tag){LS.vgpaid=tag;LS.vimc=cred()+n;paintCoins()}}
+function gInit(id){const st=(GD.s&&GD.s.next)||'vava',sc=(GD.s&&GD.s.sc)||{vava:0,imran:0},base={turn:st,next:st=='vava'?'imran':'vava',win:'',sc,ts:Date.now()};
+if(id=='p4')return Object.assign(base,{b:Array(42).fill('')});
+if(id=='pfc')return Object.assign(base,{r:1,pts:{vava:0,imran:0},pick:{vava:'',imran:''},last:''});
+const E=['🦄','🐰','🍓','🌈','⭐','💖','🍭','🦋'];const d=[...E,...E].map(v=>({v,o:0,w:''}));for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return Object.assign(base,{d,f:[],pts:{vava:0,imran:0}})}
+async function gOpen(id){duoModal('<p>⚔️ Connexion…</p>');GD.id=id;GD.s=null;let s=await dbGet('jeu_'+id);if(!s||!s.sc){s=gInit(id);await dbSend('jeu_'+id,'PUT',s)}GD.s=s;gDraw();
+if(GD.es)GD.es.close();const es=new EventSource(SYNC_URL+'/mv/jeu_'+id+'.json');GD.es=es;const re=async()=>{if(GD.busy)return;const n=await dbGet('jeu_'+id);if(n&&GD.id==id){GD.s=n;if(!$('duob').classList.contains('hide'))gDraw()}};es.addEventListener('put',re);es.addEventListener('patch',re)}
+async function gSave(){GD.busy=1;await dbSend('jeu_'+GD.id,'PUT',GD.s);GD.busy=0;gDraw()}
+function gReset(){GD.s=gInit(GD.id);gSave()}
+function gWinEnd(w,prize){const s=GD.s;s.win=w;if(w&&w!='nul')s.sc[w]=(s.sc[w]||0)+1}
+function gFrame(title,body){const s=GD.s,me=PROF;const prize={p4:15,pfc:10,memo:15}[GD.id];
+const msg=s.win?(s.win=='nul'?'Match nul 🤝':(s.win==me?`Tu as gagné ! +${prize} Imcredits 🏆`:PN(s.win)+' a gagné 😤 revanche ?')):'';
+if(s.win&&s.win==me)gPay(prize,GD.id+s.ts);
+duoModal(`<h2 class="rb">${title}</h2><p><b>💖 Vava ${s.sc.vava||0}</b> — <b>${s.sc.imran||0} Imran 💙</b></p>${msg?`<p style="font-size:1.1rem">${msg}</p>`:''}${body}${s.win?'<button class="btn" onclick="gReset()">🔄 Nouvelle partie</button>':''} <button class="btn w" onclick="defi()">⬅️ Autres jeux</button><p class="small">En direct : chacun sur son téléphone, site ouvert.</p>`)}
+function gDraw(){const s=GD.s;if(!s)return;const me=PROF,my=s.turn==me&&!s.win;
+if(GD.id=='p4'){const C={vava:'#ff4f9a',imran:'#2f8fe0'};gFrame('🔴 Puissance 4',`<p>${s.win?'':my?'À toi ! Touche une colonne '+SYM[me]:'Au tour de '+PN(s.turn)+'… ⏳'}</p><div style="display:grid;grid-template-columns:repeat(7,40px);gap:5px;justify-content:center;background:#8a6fd6;padding:10px;border-radius:18px;width:fit-content;margin:10px auto">${s.b.map((c,i)=>`<div onclick="p4Play(${i%7})" style="width:40px;height:40px;border-radius:50%;background:${c?C[c]:'#fff'};box-shadow:inset 0 3px 6px #0003;${my?'cursor:pointer':''}"></div>`).join('')}</div>`)}
+else if(GD.id=='pfc'){const P={p:'✊',f:'✋',c:'✌️'},mine=s.pick[me],his=s.pick[OTH()];gFrame('✊ Pierre-feuille-ciseaux',`<p><b>Manche ${Math.min(s.r,5)}/5 · premier à 3</b> — 💖 ${s.pts.vava} · ${s.pts.imran} 💙</p>${s.last?`<p style="font-size:1.6rem">${s.last}</p>`:''}${s.win?'':mine?`<p>Tu as choisi ${P[mine]} · ${his?'':'on attend '+PN(OTH())+'… ⏳'}</p>`:`<p>Choisis en secret :</p><div>${Object.entries(P).map(([k,e])=>`<button onclick="pfcPick('${k}')" style="font-size:2.6rem;border:0;background:#fff;border-radius:20px;margin:6px;padding:10px 16px;box-shadow:0 4px 10px #5b2a6e22">${e}</button>`).join('')}</div>${his?`<p class="small">${PN(OTH())} a déjà choisi 👀</p>`:''}`}`)}
+else{const fl=s.f||[];gFrame('🃏 Memory à deux',`<p>💖 ${s.pts.vava} paires · ${s.pts.imran} paires 💙</p><p>${s.win?'':my?'À toi : retourne 2 cartes '+SYM[me]:'Au tour de '+PN(s.turn)+'… ⏳'}</p><div style="display:grid;grid-template-columns:repeat(4,70px);gap:8px;justify-content:center;margin:10px auto">${s.d.map((c,i)=>{const up=c.w||fl.includes(i);return `<button onclick="memoFlip(${i})" style="height:76px;border:0;border-radius:16px;font-size:2rem;background:${c.w?(c.w=='vava'?'#ffd6ec':'#d4ecff'):up?'#fff':'linear-gradient(135deg,#ff9ec8,#b48cff)'};box-shadow:0 4px 10px #5b2a6e22">${up?c.v:'✨'}</button>`}).join('')}</div>`)}}
+function p4Play(col){const s=GD.s;if(!s||s.win||s.turn!=PROF)return;let i=-1;for(let r=5;r>=0;r--)if(!s.b[r*7+col]){i=r*7+col;break}if(i<0)return;s.b[i]=PROF;
+const at=(r,c)=>r>=0&&r<6&&c>=0&&c<7?s.b[r*7+c]:'';const r0=Math.floor(i/7),c0=col;let w=false;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(const sg of[1,-1]){let r=r0+dr*sg,c=c0+dc*sg;while(at(r,c)==PROF){n++;r+=dr*sg;c+=dc*sg}}if(n>=4)w=true}
+s.turn=OTH();if(w)gWinEnd(PROF);else if(s.b.every(x=>x))gWinEnd('nul');gSave()}
+async function pfcPick(k){const s=GD.s;if(!s||s.win||s.pick[PROF])return;s.pick[PROF]=k;GD.busy=1;await dbSend('jeu_pfc/pick/'+PROF,'PUT',k);const n=await dbGet('jeu_pfc');GD.busy=0;if(n)GD.s=n;const t=GD.s;
+if(t.pick.vava&&t.pick.imran&&!t.win){const P={p:'✊',f:'✋',c:'✌️'},a=t.pick.vava,b=t.pick.imran,beats={p:'c',f:'p',c:'f'};let w=a==b?'':beats[a]==b?'vava':'imran';if(w)t.pts[w]++;t.last=`💖${P[a]} vs ${P[b]}💙 → ${w?PN(w)+' gagne la manche':'égalité'}`;t.r++;t.pick={vava:'',imran:''};if(t.pts.vava>=3)gWinEnd('vava');else if(t.pts.imran>=3)gWinEnd('imran');await gSave()}else gDraw()}
+function memoFlip(i){const s=GD.s;if(!s||s.win||s.turn!=PROF)return;s.f=s.f||[];if(s.f.length>=2||s.f.includes(i)||s.d[i].w)return;s.f.push(i);
+if(s.f.length==2){const[a,b]=s.f;if(s.d[a].v==s.d[b].v){s.d[a].w=s.d[b].w=PROF;s.pts[PROF]++;s.f=[];if(s.d.every(c=>c.w)){const v=s.pts.vava,m=s.pts.imran;gWinEnd(v==m?'nul':v>m?'vava':'imran')}gSave()}else{gSave();setTimeout(()=>{if(GD.id=='memo'&&GD.s.f&&GD.s.f.length==2){GD.s.f=[];GD.s.turn=OTH();gSave()}},1300)}}else gSave()}
+(function(){const b=document.querySelector('button[onclick="morpion()"]');if(b)b.setAttribute('onclick','defi()')})();
 </script></body></html>
