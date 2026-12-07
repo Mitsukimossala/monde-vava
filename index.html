@@ -161,6 +161,19 @@ input,select,textarea{font-size:16px!important}
 <section id="mots"><h2 class="rb">💌 Un petit mot de moi</h2><div class="mot" id="mot"></div><div style="text-align:center" id="motl"></div><div style="text-align:center"><button class="btn" id="motbtn" onclick="mot()">Un autre 💖</button></div></section>
 <footer>💖 de ton copain, pour toi 💖</footer></div>
 <script>
+var PROF=null;try{PROF=localStorage.getItem('vprof')}catch(e){}if(PROF!='vava'&&PROF!='imran')PROF=null;
+var IMR=PROF=='imran';
+// Vava = clés d'origine (rien ne change sur son téléphone). Imran = clés préfixées "imr_".
+var LS=(function(){const G=['vcode','vprof'];const K=k=>(IMR&&!G.includes(k))?'imr_'+k:k;
+const f={getItem:k=>localStorage.getItem(K(k)),setItem:(k,v)=>localStorage.setItem(K(k),v),removeItem:k=>localStorage.removeItem(K(k))};
+return new Proxy({},{get:(t,k)=>{if(typeof k!='string')return undefined;if(f[k])return f[k];const v=localStorage.getItem(K(k));return v===null?undefined:v},
+set:(t,k,v)=>{localStorage.setItem(K(k),String(v));return true},deleteProperty:(t,k)=>{localStorage.removeItem(K(k));return true},has:(t,k)=>localStorage.getItem(K(k))!==null})})();
+function setProf(x){try{localStorage.setItem('vprof',x)}catch(e){}location.reload()}
+function switchProf(){try{localStorage.removeItem('vprof')}catch(e){}location.reload()}
+function pickProf(){const g=document.getElementById('gate');g.innerHTML='<div style="font-size:3rem">🦄💙</div><h1 class="rb">Qui joue ?</h1><p>Choisis ton profil</p><button class="btn" style="display:block;margin:10px auto;min-width:200px" onclick="setProf(\'vava\')">💖 Vava</button><button class="btn w" style="display:block;margin:10px auto;min-width:200px" onclick="setProf(\'imran\')">💙 Imran</button>'}
+function profBar(){if(document.getElementById('profbar'))return;const d=document.createElement('div');d.id='profbar';d.className='nofx';d.style.cssText='position:fixed;top:8px;right:8px;z-index:9999;background:#fffc;border-radius:20px;padding:4px 10px;font-size:.8rem;box-shadow:0 2px 6px #0002;font-family:inherit';d.innerHTML=(IMR?'💙 Imran':'💖 Vava')+' · <a href="#" onclick="switchProf();return false" style="color:#5b2a6e;font-weight:700">changer</a>';document.body.appendChild(d)}
+</script>
+<script>
 const $=id=>document.getElementById(id);let D,C;
 ['💖','✨','🌈','⭐','🦄','💜'].forEach(e=>{for(let i=0;i<3;i++){const s=document.createElement('div');s.className='fx';s.textContent=e;s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*12)+'px';s.style.animationDuration=(10+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*15)+'s';s.style.opacity=.45;document.body.appendChild(s)}});
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -168,11 +181,11 @@ $('pw').addEventListener('keydown',e=>{if(e.key=='Enter')go()});
 async function tryF(f,code){try{const S=await (await fetch(f)).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(S.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
 return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(S.i)},key,b64(S.d))))}catch(e){return null}}
-function showLg(){document.title='🌟 La légende';$('gate').classList.add('hide');const w=document.createElement('div');w.innerHTML=D.html;document.body.appendChild(w);$('lgc').textContent=150+(+localStorage.lgc||0);if(D.js)new Function(D.js)()}
-function lgLove(){localStorage.lgc=(+localStorage.lgc||0)+1;$('lgc').textContent=150+(+localStorage.lgc)}
+function showLg(){document.title='🌟 La légende';$('gate').classList.add('hide');const w=document.createElement('div');w.innerHTML=D.html;document.body.appendChild(w);$('lgc').textContent=150+(+LS.lgc||0);if(D.js)new Function(D.js)()}
+function lgLove(){LS.lgc=(+LS.lgc||0)+1;$('lgc').textContent=150+(+LS.lgc)}
 async function go(){const code=$('pw').value.replace(/\D/g,'');$('err').textContent='…';
 try{let r=await tryF('secret.json',code);if(!r){r=await tryF('legende.json',code);if(r){D=r;showLg();return}throw 0}D=r;
-try{localStorage.vcode=code}catch(e){}show();$('app').classList.add('hide');start()}
+try{LS.vcode=code}catch(e){}show();$('app').classList.add('hide');start()}
 catch(e){$('err').textContent='Raté 🙈 essaie encore'}}
 function show(){C=D.c;const P=D.ph;$('duo').src=P.duo;
 const now=new Date(),start=new Date(2026,6,20);$('days').textContent=Math.floor((now-start)/864e5);
@@ -180,11 +193,11 @@ let n=new Date(now.getFullYear(),now.getMonth(),20);if(now.getDate()>=20)n=new D
 const mo=(n.getFullYear()-2026)*12+n.getMonth()-6,dd=Math.ceil((n-now)/864e5);$('next').textContent=`Nos ${mo} mois dans ${dd} jour${dd>1?'s':''} 🎉`;
 $('acc').textContent=C.accueil;$('gifts').innerHTML=C.gifts.map(g=>`<a class="gift" href="${g.l}" target="_blank" rel="noopener"><img src="${P[g.ph]}"><span class="ge">${g.e}</span><div><b>${g.t}</b>${g.d}</div></a>`).join('');
 $('loves').innerHTML=C.loves.map(x=>`<${x.l?'a href="'+x.l+'" target="_blank"':'div'} class="love"><div class="e">${x.img&&D.mlp?`<img src="${D.mlp[x.img]}" style="height:56px">`:x.e}</div><b>${x.t}</b><span>${x.d}</span></${x.l?'a':'div'}>`).join('');
-drawTL();evLoad();paintCoins();themeApply();songLoad();hubMus();if(localStorage.vmus==1&&owned().includes('mus_box'))['touchend','click'].forEach(ev=>document.addEventListener(ev,function m1(){if(localStorage.vmus==1&&hasMus()&&!(AU&&!AU.paused&&AU.src!=SIL))music(1);document.removeEventListener(ev,m1)}));setInterval(evLoad,90000);
+drawTL();evLoad();paintCoins();themeApply();songLoad();hubMus();if(LS.vmus==1&&owned().includes('mus_box'))['touchend','click'].forEach(ev=>document.addEventListener(ev,function m1(){if(LS.vmus==1&&hasMus()&&!(AU&&!AU.paused&&AU.src!=SIL))music(1);document.removeEventListener(ev,m1)}));setInterval(evLoad,90000);
 $('st').innerHTML=[...D.header,...D.strip].map(k=>`<div class="pol"><img src="${P[k]}"></div>`).join('');
 const u=hubBons();$('bl').innerHTML=C.bons.map((b,i)=>`<div class="bon${u.includes(i)?' used':''}" id="bon${i}"><span>${b}</span><button onclick="useHubBon(${i})">${u.includes(i)?'Utilisé ✓':'Utiliser'}</button></div>`).join('');mot()}
-function hubBons(){let h=[];try{h=JSON.parse(localStorage.vbonsH||'[]')}catch(e){}try{const v=JSON.parse(localStorage.vbons||'[]');const n=v.filter(x=>typeof x=='number');if(n.length){n.forEach(x=>{if(!h.includes(x))h.push(x)});localStorage.vbonsH=JSON.stringify(h);localStorage.vbons=JSON.stringify(v.filter(x=>x&&typeof x=='object'))}}catch(e){}return h}
-function useHubBon(i){const u=hubBons();if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);localStorage.vbonsH=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
+function hubBons(){let h=[];try{h=JSON.parse(LS.vbonsH||'[]')}catch(e){}try{const v=JSON.parse(LS.vbons||'[]');const n=v.filter(x=>typeof x=='number');if(n.length){n.forEach(x=>{if(!h.includes(x))h.push(x)});LS.vbonsH=JSON.stringify(h);LS.vbons=JSON.stringify(v.filter(x=>x&&typeof x=='object'))}}catch(e){}return h}
+function useHubBon(i){const u=hubBons();if(u.includes(i))return;if(!confirm('Utiliser ce bon ?'))return;u.push(i);LS.vbonsH=JSON.stringify(u);$('bon'+i).classList.add('used');$('bon'+i).querySelector('button').textContent='Utilisé ✓'}
 let mi=-1;function mot(){if(!C.mots.length){$('mots').classList.add('hide');document.querySelector('nav a[href="#mots"]').classList.add('hide');return}$('mots').classList.remove('hide');$('motbtn').classList.toggle('hide',C.mots.length<2);let j;do{j=Math.floor(Math.random()*C.mots.length)}while(j==mi&&C.mots.length>1);mi=j;const M=C.mots[j];$('mot').textContent=M.t||M;$('motl').innerHTML=M.l?`<a class="btn w" style="display:inline-block;text-decoration:none" href="${M.l}" target="_blank">🎧 Écouter la chanson</a>`:''}
 // Photomaton: frame 480x360, half 240. Half-image = 4 halves stacked (240x1440) + marker.
 const FW=480,FH=360,HW=240;let stream,mode,partner,shots=[],outBlob;
@@ -218,18 +231,18 @@ function resetPB(){$('res').classList.add('hide');$('stage').classList.add('hide
 
 // ---- quiz + pony ----
 const show0=show;
-function start(){$('gate').classList.add('hide');C=D.c;if(localStorage.vpony)goPet();else if(localStorage.vquiz)goHatch(+localStorage.vquiz);else quiz()}
+function start(){$('gate').classList.add('hide');C=D.c;profBar();if(IMR&&!LS.vpony){const t=Date.now();LS.vpony=JSON.stringify({n:'Jack',born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70},look:{body:'#5b7fd6',legs:'#4466bf',mane:'#1f2a4d',wings:1}})}if(LS.vpony)goPet();else if(LS.vquiz)goHatch(+LS.vquiz);else quiz()}
 let qi=0,qs=0;function quiz(){$('quiz').classList.remove('hide');qi=0;qs=0;askQ()}
-function askQ(){const Q=C.quiz;$('qbar').style.width=(qi/Q.length*100)+'%';if(qi>=Q.length){localStorage.vquiz=qs;$('quiz').classList.add('hide');goHatch(qs);return}
+function askQ(){const Q=C.quiz;$('qbar').style.width=(qi/Q.length*100)+'%';if(qi>=Q.length){LS.vquiz=qs;$('quiz').classList.add('hide');goHatch(qs);return}
 const q=Q[qi];$('qbox').innerHTML=`<div class="small">Question ${qi+1}/${Q.length}</div><h3>${q.q}</h3>`+q.o.map((o,i)=>`<button class="opt" onclick="ans(this,${i})">${o}</button>`).join('')}
 function ans(b,i){const q=C.quiz[qi];const bs=[...$('qbox').querySelectorAll('.opt')];bs.forEach(x=>x.disabled=true);if(q.all){bs.forEach(x=>x.classList.add('ok'));qs++;const f=document.createElement('p');f.className='mood';f.textContent=q.fin;$('qbox').appendChild(f);setTimeout(()=>{qi++;askQ()},3200);return}bs[q.a].classList.add('ok');if(i==q.a)qs++;else b.classList.add('no');setTimeout(()=>{qi++;askQ()},900)}
 function goHatch(sc){$('hatch').classList.remove('hide');const n=C.quiz.length;$('hres').textContent=sc+'/'+n+(sc==n?' : parfait 😍':sc>=n/2?' : bien joué 💖':' : pas grave, je t\'aime quand même 😌')}
 let taps=0;function tapEgg(){const e=$('egg');e.classList.remove('sh');void e.offsetWidth;e.classList.add('sh');taps++;
 const cr=['M60 60 L75 75 L65 90','M60 60 L75 75 L65 90 L85 100 L80 115','M60 60 L75 75 L65 90 L85 100 L80 115 L105 120 L100 140'];if(taps<=3)$('crack').setAttribute('d',cr[taps-1]);
 if(taps==5){e.classList.add('hide');$('htxt').textContent='🎉 Elle est née ! 🎉';$('newpony').innerHTML=ponySVG('heureux');$('nameit').classList.remove('hide')}}
-function nameP(){const n=$('pname').value.trim()||'Ponette';const t=Date.now();localStorage.vpony=JSON.stringify({n,born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70}});goPet()}
+function nameP(){const n=$('pname').value.trim()||'Ponette';const t=Date.now();LS.vpony=JSON.stringify({n,born:t,last:t,s:{faim:80,sommeil:80,joie:90,proprete:80,jeu:70}});goPet()}
 const ST={faim:['🍓 Faim',6],sommeil:['😴 Sommeil',4],joie:['🤗 Câlins',5],proprete:['🫧 Propreté',3],jeu:['🎀 Jeu',5]};// points lost per hour
-function load(){const p=JSON.parse(localStorage.vpony);p.s=p.s||{};const now=Date.now();if(!(+p.last>0)||p.last>now)p.last=now;if(!(+p.born>0))p.born=now;const h=(now-p.last)/36e5;for(const k in ST){let v=+p.s[k];if(!isFinite(v))v=50;p.s[k]=Math.min(100,Math.max(0,v-ST[k][1]*h))}p.last=Date.now();localStorage.vpony=JSON.stringify(p);return p}
+function load(){const p=JSON.parse(LS.vpony);p.s=p.s||{};const now=Date.now();if(!(+p.last>0)||p.last>now)p.last=now;if(!(+p.born>0))p.born=now;const h=(now-p.last)/36e5;for(const k in ST){let v=+p.s[k];if(!isFinite(v))v=50;p.s[k]=Math.min(100,Math.max(0,v-ST[k][1]*h))}p.last=Date.now();LS.vpony=JSON.stringify(p);return p}
 const ACC={fleurs:'<g><circle cx="122" cy="52" r="7" fill="#ff7eb6"/><circle cx="136" cy="44" r="7" fill="#ffe46b"/><circle cx="150" cy="42" r="7" fill="#b48cff"/><circle cx="164" cy="46" r="7" fill="#7cc8ff"/><circle cx="176" cy="54" r="7" fill="#ff7eb6"/><g fill="#fff"><circle cx="122" cy="52" r="2.5"/><circle cx="136" cy="44" r="2.5"/><circle cx="150" cy="42" r="2.5"/><circle cx="164" cy="46" r="2.5"/><circle cx="176" cy="54" r="2.5"/></g></g>',tiare:'<g><path d="M124 54 q26 -14 52 0" stroke="#c99a00" stroke-width="4" fill="none"/><path d="M150 22 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1z" fill="#ffd84a" stroke="#c99a00" stroke-width="2"/><circle cx="150" cy="38" r="3" fill="#ff7eb6"/></g>',cape:'<path d="M128 120 q-40 -4 -70 30 q-10 30 10 50 q20 -30 60 -40z" fill="#b04a9a" stroke="#7a2a6e" stroke-width="2" opacity=".95"/>',cœurs:'<g fill="#ff4f9a"><path d="M200 40 c-6 -10 -20 -2 -12 8 l12 12 l12 -12 c8 -10 -6 -18 -12 -8z"/><path d="M222 70 c-4 -7 -14 -1 -8 5 l8 8 l8 -8 c6 -6 -4 -12 -8 -5z" opacity=".7"/></g>',nœud:'<g fill="#ff4f9a"><path d="M150 50 l-18 -12 l0 24z"/><path d="M150 50 l18 -12 l0 24z"/><circle cx="150" cy="50" r="6"/></g>',
 chapeau:'<g><ellipse cx="140" cy="50" rx="38" ry="8" fill="#8b5a3c"/><path d="M118 50 q2 -32 22 -32 q20 0 22 32z" fill="#a8693f"/><rect x="118" y="42" width="44" height="6" fill="#5b2a6e"/></g>',
 noël:'<g><path d="M110 56 q30 -50 66 -12 q-30 -4 -36 12z" fill="#e23b3b"/><rect x="106" y="50" width="56" height="12" rx="6" fill="#fff"/><circle cx="178" cy="44" r="8" fill="#fff"/></g>',
@@ -237,18 +250,18 @@ couronne:'<path d="M118 52 l6 -24 l10 14 l8 -18 l8 18 l10 -14 l6 24z" fill="#ffd
 lunettes:'<g fill="none" stroke="#5b2a6e" stroke-width="4"><circle cx="136" cy="92" r="14" fill="#ffffff55"/><circle cx="166" cy="96" r="10" fill="#ffffff55"/><path d="M150 93 l6 1"/></g>',
 écharpe:'<g fill="#3fbf7f"><path d="M100 128 q40 22 78 0 l2 12 q-40 22 -82 0z"/><rect x="150" y="136" width="12" height="30" rx="5"/></g>'};
 const BODY0=['#ffb3d9','#c9b6ff','#bfe6ff','#c9f7dc','#fff3a8','#ffffff'],LEGS={'#ffd84a':'#f0c020','#3b2a6e':'#2a1d52','#ffc9a8':'#ffb08a','#ffb3d9':'#ff9ec8','#c9b6ff':'#b49cff','#bfe6ff':'#9fd4f7','#c9f7dc':'#a8ecc4','#fff3a8':'#ffe27a','#ffffff':'#f0e6f5'},MANE0=['#e0457b','#8a4fff','#2f8fe0','#ff9f1c','#2bb673','#5b2a6e','#ffd84a'];
-function dress(){const p=JSON.parse(localStorage.vpony),L=p.look||{};const sw=(arr,k)=>arr.map(c=>`<span onclick="setLook('${k}','${c}')" style="display:inline-block;width:34px;height:34px;border-radius:50%;margin:4px;background:${c};border:3px solid ${L[k]==c?'#5b2a6e':'#fff'};box-shadow:0 2px 6px #0002"></span>`).join('');
+function dress(){const p=JSON.parse(LS.vpony),L=p.look||{};const sw=(arr,k)=>arr.map(c=>`<span onclick="setLook('${k}','${c}')" style="display:inline-block;width:34px;height:34px;border-radius:50%;margin:4px;background:${c};border:3px solid ${L[k]==c?'#5b2a6e':'#fff'};box-shadow:0 2px 6px #0002"></span>`).join('');
 $('dressbox').innerHTML=`<b>Corps</b><br>${sw(BODY0.concat(owned().filter(i=>SHOP[i]&&SHOP[i].body).map(i=>SHOP[i].body)),'body')}<br><b>Crinière et queue</b><br>${sw(MANE0.concat(owned().filter(i=>SHOP[i]&&SHOP[i].mane).map(i=>SHOP[i].mane)),'mane')}<br><b>Options</b><br><button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${L.horn?'border-color:#5b2a6e':''}" onclick="setLook('horn',${L.horn?0:1})">🦄 Corne ${L.horn?'✓':''}</button><button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${L.wings?'border-color:#5b2a6e':''}" onclick="setLook('wings',${L.wings?0:1})">🪽 Ailes ${L.wings?'✓':''}</button>${owned().includes('wings_rb')?`<button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${L.wings==2?'border-color:#5b2a6e':''}" onclick="setLook('wings',${L.wings==2?0:2})">🌈 Ailes arc-en-ciel ${L.wings==2?'✓':''}</button>`:''}${owned().some(i=>i.startsWith('pet_'))?'<br><b>Compagnon</b><br>'+['',...owned().filter(i=>i.startsWith('pet_')).map(i=>SHOP[i].pet)].map(e=>`<button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${(L.pet||'')==e?'border-color:#5b2a6e':''}" onclick="setLook('pet','${e}')">${e||'❌ Aucun'}</button>`).join(''):''}<br><b>Accessoire</b><br>`+['aucun',...Object.keys(ACC).filter(a=>!SHOP['acc_'+a]||owned().includes('acc_'+a))].map(a=>`<button class="opt" style="display:inline-block;width:auto;padding:8px 12px;margin:4px;${(L.acc||'aucun')==a?'border-color:#5b2a6e':''}" onclick="setLook('acc','${a}')">${{fleurs:'🌸 Couronne de fleurs',tiare:'⭐ Tiare étoile',cape:'🦸‍♀️ Cape',cœurs:'💕 Petits cœurs',aucun:'❌ Rien',nœud:'🎀 Nœud',chapeau:'🤠 Chapeau',noël:'🎅 Bonnet de Noël',couronne:'👑 Couronne',lunettes:'👓 Lunettes',écharpe:'🧣 Écharpe',casque:'🎧 Casque',lunsol:'😎 Lunettes cœur',bob:'👒 Bob',aureole:'😇 Auréole',bandana:'🎀 Bandana'}[a]}</button>`).join('');$('dressbox').classList.toggle('hide')}
-function setLook(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};if(k=='acc'&&v=='aucun')delete p.look.acc;else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];localStorage.vpony=JSON.stringify(p);drawPet();$('dressbox').classList.add('hide');dress()}
+function setLook(k,v){const p=JSON.parse(LS.vpony);p.look=p.look||{};if(k=='acc'&&v=='aucun')delete p.look.acc;else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];LS.vpony=JSON.stringify(p);drawPet();$('dressbox').classList.add('hide');dress()}
 
 // ---- mini-jeux ----
 const GN={pommes:'🍎 Attrape les pommes',cache:'🌳 Cache-cache',nuages:'☁️ Saute les nuages',memo:'🃏 Memory'};
-function best(k){return +(localStorage['vbest_'+k]||0)}
+function best(k){return +(LS['vbest_'+k]||0)}
 function games(){const g=$('gm');g.classList.remove('hide');g.innerHTML='<h1 class="rb">Jouer avec elle 🎮</h1><div class="coinbox">'+coinHTML()+'</div><p class="small" style="max-width:320px">'+EARN_TXT+'</p>'+Object.entries(GN).map(([k,t])=>`<button class="btn" style="width:min(320px,90vw)" onclick="G_${k}()">${t}<br><small>Record : ${best(k)}</small></button>`).join('')+'<br><button class="btn w" onclick="closeG()">Retour</button>'}
 function closeG(){$('gm').querySelectorAll('canvas').forEach(c=>c.dead=1);$('gm').classList.add('hide');$('gm').innerHTML='';drawPet()}
-function endG(k,score,txt){const p=load();p.s.jeu=Math.min(100,p.s.jeu+25);p.s.joie=Math.min(100,p.s.joie+10);localStorage.vpony=JSON.stringify(p);
-const rw=reward(k,score),er=rw?earn(rw,k):{g:0};const rec=score>best(k);if(rec)localStorage['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><p class="mood">${INF?(rw?'Bien joué, palier atteint 🏆':'Vise plus haut la prochaine fois 💪'):(er.g?'+'+er.g+' Imcredits 🪙':(rw&&er.capped?(er.gcap?'Plafond du jour pour ce jeu atteint 🪙 essaie un autre jeu':'Plafond du jour atteint ('+CAP+') 🪙 reviens demain'):'Pas d\'Imcredits cette fois, vise plus haut 💪'))}</p><div class="coinbox">${coinHTML()}</div><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
-function ponyImg(){const p=JSON.parse(localStorage.vpony),i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));return i}
+function endG(k,score,txt){const p=load();p.s.jeu=Math.min(100,p.s.jeu+25);p.s.joie=Math.min(100,p.s.joie+10);LS.vpony=JSON.stringify(p);
+const rw=reward(k,score),er=rw?earn(rw,k):{g:0};const rec=score>best(k);if(rec)LS['vbest_'+k]=score;$('gm').innerHTML=`<h1 class="rb">${txt||'Score : '+score}</h1>${rec?'<p class="mood">Nouveau record 🏆</p>':''}<div style="width:200px">${ponySVG('heureux',false,p.look)}</div><p>Elle s'est trop amusée 💖 (Jeu +25, Câlins +10)</p><p class="mood">${INF?(rw?'Bien joué, palier atteint 🏆':'Vise plus haut la prochaine fois 💪'):(er.g?'+'+er.g+' Imcredits 🪙':(rw&&er.capped?(er.gcap?'Plafond du jour pour ce jeu atteint 🪙 essaie un autre jeu':'Plafond du jour atteint ('+CAP+') 🪙 reviens demain'):'Pas d\'Imcredits cette fois, vise plus haut 💪'))}</p><div class="coinbox">${coinHTML()}</div><button class="btn" onclick="G_${k}()">Rejouer</button> <button class="btn w" onclick="games()">Autres jeux</button>`}
+function ponyImg(){const p=JSON.parse(LS.vpony),i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));return i}
 function cv(w,h){$('gm').innerHTML='<div class="mood" id="ghud"></div>';const c=document.createElement('canvas');const W=Math.min(360,innerWidth-28);c.width=w;c.height=h;c.style.width=W+'px';c.style.height=(W*h/w)+'px';$('gm').appendChild(c);
 const q=document.createElement('button');q.className='btn w';q.textContent='Quitter';q.onclick=()=>{c.dead=1;games()};c.addEventListener('contextmenu',e=>e.preventDefault());$('gm').appendChild(q);return c}
 window.G_pommes=function(){const c=cv(360,480),x=c.getContext('2d'),im=ponyImg();let px=180,sc=0,miss=0,A=[],t=0,LT=0,AC=0;
@@ -259,7 +272,7 @@ A=A.filter(a=>{if(a.y>380&&a.y<440&&Math.abs(a.x-px)<45){sc+=a.g?3:1;return fals
 $('ghud').textContent=`🍎 ${sc} · ${'❤️'.repeat(Math.max(0,3-miss))}`;if(miss>=3){c.dead=1;endG('pommes',sc,sc+' pommes attrapées 🍎');return}requestAnimationFrame(f)})()}
 window.G_cache=function(){let round=0,sc=0;const go=()=>{if(round>=5){endG('cache',sc,sc+'/5 trouvée'+(sc>1?'s':'')+' 🌳');return}round++;const h=Math.floor(Math.random()*9);let tries=2,done=false;
 $('gm').innerHTML=`<div class="mood">Manche ${round}/5 · Où elle se cache ? (${tries} essais)</div><div class="ggrid" style="grid-template-columns:repeat(3,1fr)">`+Array.from({length:9},(_,i)=>`<button class="bush" data-i="${i}">🌳</button>`).join('')+'</div><button class="btn w" onclick="games()">Quitter</button>';
-$('gm').querySelectorAll('.bush').forEach(b=>b.onclick=()=>{if(done||b.disabled)return;const i=+b.dataset.i;if(i==h){done=true;const p=JSON.parse(localStorage.vpony);b.innerHTML=`<div style="width:100%">${ponySVG('heureux',false,p.look)}</div>`;b.style.background='#fff';sc++;setTimeout(go,900)}else{b.textContent='🍂';b.disabled=true;tries--;if(tries<=0){done=true;$('gm').querySelectorAll('.bush')[h].textContent='🦄';setTimeout(go,900)}else $('gm').querySelector('.mood').textContent=`Manche ${round}/5 · Raté ! encore ${tries} essai`}})};go()}
+$('gm').querySelectorAll('.bush').forEach(b=>b.onclick=()=>{if(done||b.disabled)return;const i=+b.dataset.i;if(i==h){done=true;const p=JSON.parse(LS.vpony);b.innerHTML=`<div style="width:100%">${ponySVG('heureux',false,p.look)}</div>`;b.style.background='#fff';sc++;setTimeout(go,900)}else{b.textContent='🍂';b.disabled=true;tries--;if(tries<=0){done=true;$('gm').querySelectorAll('.bush')[h].textContent='🦄';setTimeout(go,900)}else $('gm').querySelector('.mood').textContent=`Manche ${round}/5 · Raté ! encore ${tries} essai`}})};go()}
 window.G_nuages=function(){const c=cv(360,240),x=c.getContext('2d'),im=ponyImg();let y=170,vy=0,O=[],t=0,sc=0,sp=4,LT=0,AC=0;
 const jump=e=>{if(e)e.preventDefault();if(y>=170)vy=-11};c.addEventListener('touchstart',jump,{passive:false});c.addEventListener('mousedown',jump);
 (function f(ts){if(c.dead||!document.body.contains(c))return;if(ts!==undefined){AC+=Math.min(100,ts-(LT||ts));LT=ts}if(AC<16.6){requestAnimationFrame(f);return}AC=Math.min(AC-16.6,33);t++;sc=Math.floor(t/6);sp=4+t/600;vy+=.6;y=Math.min(170,y+vy);if(t%Math.max(45,95-Math.floor(t/120))==0||(O.length==0&&t>40))O.push({x:380,w:28+Math.random()*18,h:20+Math.random()*22});
@@ -274,7 +287,7 @@ if(open.length==2){moves++;const[a,c]=open;open=[];if(K[a]==K[c]){found++;if(fou
 
 // ---- événements partagés (chiffrés) ----
 const EVF='https://docs.google.com/forms/d/e/1FAIpQLSfAISSUZej-R-iW3up3rIr9jgG62QnJXzdxGEuNVEunY_Pc2A/formResponse',EVC='https://docs.google.com/spreadsheets/d/e/2PACX-1vTBfcEfU_KdiYsqFAgrO5b-Zt4nJMtI5zmNsFjGbZHMpK4S9Ff9IPQzR-IHppHrde5jJc58xcM6RhnL/pub?gid=915757414&single=true&output=csv';
-let EK,shEv=[];async function evKey(){if(EK)return EK;const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(localStorage.vcode||'2007'),'PBKDF2',false,['deriveKey']);
+let EK,shEv=[];async function evKey(){if(EK)return EK;const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(LS.vcode||'2007'),'PBKDF2',false,['deriveKey']);
 EK=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('vava-histoire-v1'),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return EK}
 const u8b=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 async function evEnc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await evKey(),new TextEncoder().encode(JSON.stringify(o)));return 'v1.'+u8b(iv)+'.'+u8b(c)}
@@ -282,14 +295,14 @@ async function evDec(t){try{const[v,i,c]=t.trim().split('.');if(v!='v1')return n
 function csvRows(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
 const escH=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function evLoad(){try{const t=await (await fetch(EVC+'&t='+Date.now())).text();const rows=csvRows(t).slice(1);shEv=(await Promise.all(rows.map(r=>evDec(r[1]||'')))).filter(Boolean)}catch(e){}drawTL()}
-function drawTL(){const pend=JSON.parse(localStorage.vevp||'[]').filter(p=>!shEv.some(e=>e.id==p.id));
+function drawTL(){const pend=JSON.parse(LS.vevp||'[]').filter(p=>!shEv.some(e=>e.id==p.id));
 const toISO=d=>{const m=d.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);return m?`${m[3]}-${m[2]}-${m[1]}`:d};
 const all=[...C.dates.map(x=>({iso:toISO(x.d),d:x.d,t:x.t})),...[...shEv,...pend].map(e=>({iso:e.date,d:e.date.split('-').reverse().join('/'),t:`${escH(e.emoji)} ${escH(e.title)}`,x:escH(e.text),p:pend.includes(e)}))].sort((a,b)=>a.iso<b.iso?-1:1);
 $('tl').innerHTML=all.map(x=>`<div><small>${x.d}</small><br>${x.t}${x.x?`<br><span class="small">${x.x}</span>`:''}${x.p?' <span class="small">⏳</span>':''}</div>`).join('')}
 async function addEv(){const date=$('evd').value,title=$('evt').value.trim().slice(0,60);if(!date||!title){alert('Il faut une date et un titre 💖');return}
 const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,emoji:($('eve').value.trim()||'💖').slice(0,4),title,text:$('evx').value.trim().slice(0,200)};
 try{await fetch(EVF,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.745379795':await evEnc(e)})})}catch(x){alert('Pas envoyé, réessaie 🙏');return}
-const p=JSON.parse(localStorage.vevp||'[]');p.push(e);localStorage.vevp=JSON.stringify(p.slice(-20));['evd','eve','evt','evx'].forEach(i=>$(i).value='');$('evf').classList.add('hide');drawTL()}
+const p=JSON.parse(LS.vevp||'[]');p.push(e);LS.vevp=JSON.stringify(p.slice(-20));['evd','eve','evt','evx'].forEach(i=>$(i).value='');$('evf').classList.add('hide');drawTL()}
 
 
 // ---- machine photomaton ----
@@ -311,7 +324,7 @@ let bduo=null;function bmode(d){if(!d)bduo=null;const t=$('bth');if(!t)return;t.
 if(bduo){const g=document.createElement('img');g.className='bghost';g.id='bgh';g.src=bduo[0];t.appendChild(g);const l=document.createElement('div');l.className='bline';t.appendChild(l);$('bpose').textContent='Sa moitié est à gauche, mets-toi à droite 💞'}}
 function bhalf(f){if(!f)return;const img=new Image();img.onload=()=>{const sc=img.width/HW,out=[];for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=HW;c.height=FH;c.getContext('2d').drawImage(img,0,i*FH*sc,img.width,FH*sc,0,0,HW,FH);out.push(c.toDataURL('image/jpeg',.92))}bduo=out;bmode(1)};img.onerror=()=>alert('Image illisible 🙏');img.src=URL.createObjectURL(f)}
 async function bpaste(){try{const it=await navigator.clipboard.read();for(const i of it){const t=i.types.find(x=>x.startsWith('image/'));if(t){bhalf(await i.getType(t));return}}alert('Pas d\'image copiée 📋')}catch(e){alert('Copie la moitié puis réessaie, ou utilise « Avec une moitié reçue » 📋')}}
-async function bstart(){if(busy||!BS)return;if(cred()<PRICE&&!(+localStorage.vfree>0)){$('bnope').innerHTML=`<div class="q" style="width:min(340px,92vw);margin:10px auto">Il te faut ${PRICE} Imcredits 🪙<br>${EARN_TXT}<br><button class="btn" onclick="bclose();games()">🎮 Aller jouer</button></div>`;return}$('bnope').innerHTML='';if(+localStorage.vfree>0)localStorage.vfree=+localStorage.vfree-1;else localStorage.vimc=cred()-PRICE;paintCoins();busy=true;bshots=[];$('bout').innerHTML='';$('bgo').disabled=true;const P=[...POSES].sort(()=>Math.random()-.5);
+async function bstart(){if(busy||!BS)return;if(cred()<PRICE&&!(+LS.vfree>0)){$('bnope').innerHTML=`<div class="q" style="width:min(340px,92vw);margin:10px auto">Il te faut ${PRICE} Imcredits 🪙<br>${EARN_TXT}<br><button class="btn" onclick="bclose();games()">🎮 Aller jouer</button></div>`;return}$('bnope').innerHTML='';if(+LS.vfree>0)LS.vfree=+LS.vfree-1;else LS.vimc=cred()-PRICE;paintCoins();busy=true;bshots=[];$('bout').innerHTML='';$('bgo').disabled=true;const P=[...POSES].sort(()=>Math.random()-.5);
 for(let k=0;k<4;k++){$('bpose').textContent=`Photo ${k+1}/4 · ${P[k]}`;for(const n of[3,2,1]){$('bcd').textContent=n;await bw(800)}$('bcd').textContent='';
 if(bduo)$('bgh').src=bduo[k];const v=$('bv'),c=document.createElement('canvas'),W=bduo?HW:600,H=bduo?FH:450;c.width=W;c.height=H;const x=c.getContext('2d');const vw=v.videoWidth,vh=v.videoHeight,r=W/H;let sw=vw,sh=vw/r;if(sh>vh){sh=vh;sw=vh*r}
 x.filter=BF[bf].f;x.translate(W,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);bshots.push(c);
@@ -331,11 +344,11 @@ const a=document.createElement('a');a.href=u;a.download='photomaton-vava.jpg';do
 
 
 // ---- Imcredits ----
-const PRICE=5,CAP=40,GCAP=12,INF=false;try{if(localStorage.vimc==null)localStorage.vimc=20}catch(e){}function cred(){return Math.max(0,Math.floor(+localStorage.vimc||0))}
-function coinHTML(){const t=localStorage.vtitle&&SHOP[localStorage.vtitle];return `<span class="coin"><b>I</b>${cred()} Imcredits${+localStorage.vx2>Date.now()?' ⚡':''}</span>${t?`<br><span class="small" style="font-weight:700">${t.t}</span>`:''}`}
+const PRICE=5,CAP=40,GCAP=12,INF=false;try{if(LS.vimc==null)LS.vimc=20}catch(e){}function cred(){return Math.max(0,Math.floor(+LS.vimc||0))}
+function coinHTML(){const t=LS.vtitle&&SHOP[LS.vtitle];return `<span class="coin"><b>I</b>${cred()} Imcredits${+LS.vx2>Date.now()?' ⚡':''}</span>${t?`<br><span class="small" style="font-weight:700">${t.t}</span>`:''}`}
 function paintCoins(){document.querySelectorAll('.coinbox').forEach(e=>e.innerHTML=coinHTML())}
-function dayT(){const d=new Date().toDateString();let t={};try{t=JSON.parse(localStorage.vcredday||'{}')}catch(e){}if(t.d!=d)t={d,n:0};t.g=t.g||{};return t}
-function earn(n,k){const t=dayT(),x2=+localStorage.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;n=x2?n*2:n;const gk=k?(t.g[k]||0):0;const g=Math.max(0,Math.min(n,cap-t.n,k?gc-gk:n));t.n+=g;if(k)t.g[k]=gk+g;localStorage.vcredday=JSON.stringify(t);localStorage.vimc=cred()+g;paintCoins();return{g,capped:g<n,gcap:k&&gk+g>=gc}}
+function dayT(){const d=new Date().toDateString();let t={};try{t=JSON.parse(LS.vcredday||'{}')}catch(e){}if(t.d!=d)t={d,n:0};t.g=t.g||{};return t}
+function earn(n,k){const t=dayT(),x2=+LS.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;n=x2?n*2:n;const gk=k?(t.g[k]||0):0;const g=Math.max(0,Math.min(n,cap-t.n,k?gc-gk:n));t.n+=g;if(k)t.g[k]=gk+g;LS.vcredday=JSON.stringify(t);LS.vimc=cred()+g;paintCoins();return{g,capped:g<n,gcap:k&&gk+g>=gc}}
 const RW={pommes:[15,30,60],nuages:[150,300,500],cache:[3,4,5],memo:[10,14,18],coeurs:[15,25,35],rythme:[30,50,70],taquin:[1,90,115],mots:[30,50,80],quiz:[5,7,8]};
 function reward(k,sc){const r=RW[k];if(!r)return 0;return sc>=r[2]?6:sc>=r[1]?4:sc>=r[0]?2:0}
 const EARN_TXT='<b>Comment gagner des Imcredits :</b> joue ! Chaque jeu donne 🥉 +2, 🥈 +4 ou 🥇 +6 selon ton score.<br><span class="small">Max '+GCAP+' par jeu et '+CAP+' par jour (x2 avec le boost ⚡). Ça repart à zéro à minuit.</span>';
@@ -357,14 +370,14 @@ mys:{s:'x',n:'Boîte mystère 🎁',c:5,rep:1},
 x2:{s:'o',n:'Imcredits x2 pendant 24 h ⚡',c:12,rep:1},free:{s:'o',n:'Ticket photomaton gratuit 🎟️',c:4,rep:1},
 ti_reine:{s:'r',n:'Titre « Reine des poneys 👑 »',c:10,t:'Reine des poneys 👑'},ti_star:{s:'r',n:'Titre « Star du photomaton 📸 »',c:10,t:'Star du photomaton 📸'},ti_champ:{s:'r',n:'Titre « Championne des pommes 🍎 »',c:8,t:'Championne des pommes 🍎'},ti_cœur:{s:'r',n:'Titre « Cœur d\'Imran 💖 »',c:15,t:'Cœur d\'Imran 💖'}};
 const MOTS=['Tu sais que tu es ma personne préférée ? 💖','Même quand je suis fatigué, penser à toi me redonne le sourire.','Merci d\'être toi, vraiment.','Je suis fier de toi, tout le temps.','Ton rire c\'est mon son préféré 🎶','Si je pouvais, je t\'offrirais toutes les étoiles. Pour l\'instant ce sera ce petit mot 🌟','Chaque jour avec toi compte double.','Je pense à toi plus souvent que tu crois 💭','Tu rends tout plus doux, même les lundis.','Rendez-vous ici demain ? 😌'];
-function themeApply(){const t=localStorage.vtheme;document.body.style.background=t&&SHOP[t]?SHOP[t].bg:''}
+function themeApply(){const t=LS.vtheme;document.body.style.background=t&&SHOP[t]?SHOP[t].bg:''}
 const TEST=/[?&]test=1/.test(location.search);const hasMus=()=>TEST||owned().includes('mus_box');
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let AU=null,AUsrc=null,AUp=null;function auEl(){if(!AU){AU=document.createElement('audio');AU.setAttribute('playsinline','');AU.setAttribute('webkit-playsinline','');AU.loop=true;AU.preload='auto';AU.src=SIL;document.body.appendChild(AU)}return AU}
-function songLoad(){if(AUp)return AUp;AUp=tryF('song.json',localStorage.vcode||'').then(r=>{if(!r||!r.a)throw 0;AUsrc=r.a;return AUsrc}).catch(()=>{AUp=null;return null});return AUp}
+function songLoad(){if(AUp)return AUp;AUp=tryF('song.json',LS.vcode||'').then(r=>{if(!r||!r.a)throw 0;AUsrc=r.a;return AUsrc}).catch(()=>{AUp=null;return null});return AUp}
 function musBadge(on){let d=$('ytmini');if(!on){d&&d.remove();hubMus();return}if(!d){d=document.createElement('div');d.id='ytmini';d.style.cssText='position:fixed;left:10px;bottom:10px;z-index:45;border-radius:20px;background:linear-gradient(135deg,#ff7eb6,#b48cff);color:#fff;font:700 .85rem Fredoka;padding:8px 14px;box-shadow:0 6px 14px #0003;cursor:pointer';d.onclick=()=>music(0);document.body.appendChild(d)}d.textContent='🎶 La chanson d\'Imran & co  ✕';hubMus()}
 function hubMus(){const b=$('hubmus');if(!b)return;b.classList.toggle('hide',!hasMus());b.textContent=(AU&&!AU.paused&&AU.src!=SIL)?'⏹️ Stop musique':'🎵 Musique'}
-function music(on){localStorage.vmus=on?1:0;synth(0);const a=auEl();if(!on){a.pause();musBadge(0);return}
+function music(on){LS.vmus=on?1:0;synth(0);const a=auEl();if(!on){a.pause();musBadge(0);return}
 const go=()=>{if(a.src!=AUsrc){a.src=AUsrc;a.load()}const p=a.play();(p&&p.then?p:Promise.resolve()).then(()=>musBadge(1)).catch(e=>{musBadge(0);alert('Le son est bloqué 🔇 Retape sur 🎵 (et vérifie le volume)')})};
 if(AUsrc){go();return}
 try{a.src=SIL;const p=a.play();p&&p.catch&&p.catch(()=>{})}catch(e){}
@@ -377,10 +390,10 @@ if(type=='sine'){const o2=MB.createOscillator(),g2=MB.createGain();o2.frequency.
 const CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]];const MEL=[[76,79,81,79],[76,72,74,76],[77,76,74,72],[74,71,72,74],[76,79,84,83],[81,79,77,76],[74,77,76,74],[72,74,71,72]];
 const B=.42;let t=MB.currentTime+.15;const loop=()=>{if(!MB)return;for(let bar=0;bar<8;bar++){const c=CH[bar%4];note(c[0]-12,t,B*4,'triangle',.11);c.forEach((m,k)=>note(m,t+k*B*.5+B*2,B*2,'triangle',.035));MEL[bar].forEach((m,k)=>note(m,t+k*B,B*1.6,'sine',.09));t+=B*4}MBt=setTimeout(loop,(t-MB.currentTime-1.5)*1000)};loop()}
 
-function owned(){return JSON.parse(localStorage.vown||'[]')}
-function bons(){hubBons();try{return JSON.parse(localStorage.vbons||'[]').filter(x=>x&&typeof x=='object')}catch(e){return[]}}
+function owned(){return JSON.parse(LS.vown||'[]')}
+function bons(){hubBons();try{return JSON.parse(LS.vbons||'[]').filter(x=>x&&typeof x=='object')}catch(e){return[]}}
 const CATS=[['p','🦄 Pouliche'],['c','🐾 Compagnons'],['f','📸 Photomaton'],['t','🎨 Thèmes'],['b','🎟️ Bons'],['m','💌 Mots'],['x','🎁 Mystère'],['o','⚡ Boosts'],['r','🏆 Titres'],['u','🎵 Musique'],['h','🏠 Chambres'],['e','✨ Effets'],['k','🖼️ Cadres'],['a','🌈 Couleurs'],['w','🎒 Mes trucs']];let scat='p';
-function sprev(k){const v=SHOP[k],L=Object.assign({},(JSON.parse(localStorage.vpony||'{}').look)||{});
+function sprev(k){const v=SHOP[k],L=Object.assign({},(JSON.parse(LS.vpony||'{}').look)||{});
 if(v.s=='p'||v.s=='c'){if(v.body){L.body=v.body;L.legs=LEGS[v.body]}if(v.mane)L.mane=v.mane;if(k.startsWith('acc_'))L.acc=k.slice(4);if(k=='wings_rb')L.wings=2;if(v.pet)L.pet=v.pet;return ponySVG('heureux',false,L)}
 if(v.s=='f'){if(k.startsWith('fr_')){const F=BF[k.slice(3)];return `<div style="width:46%;height:88%;border-radius:6px;padding:6px;background:linear-gradient(${F.bg[0]},${F.bg[1]});display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 12px #0003;transform:rotate(-4deg)">${[0,1,2].map(i=>`<div style="flex:1;background:#fff;border-radius:3px;position:relative"><span style="position:absolute;${i%2?'right':'left'}:-6px;top:-8px;font-size:1.1rem">${F.st[i]}</span></div>`).join('')}</div>`}
 const st=STK[k.slice(4)];return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:2.6rem;background:#fff;padding:10px;border-radius:14px;border:3px dashed #ffb3d9;transform:rotate(3deg)">${st.map(e=>`<span>${e}</span>`).join('')}</div>`}
@@ -390,14 +403,14 @@ if(k=='mus_box')return `<div style="width:78%;aspect-ratio:1;border-radius:50%;b
 if(v.s=='r')return `<div style="text-align:center"><div style="font-size:3.6rem">🏅</div><div style="background:#5b2a6e;color:#ffd84a;border-radius:10px;padding:4px 8px;font:700 .8rem Fredoka">${v.t}</div></div>`;return ''}
 const SDESC={p:'Apparaît dans 👗 Habiller',c:'Se met à côté de ta pouliche (👗 Habiller)',f:'Débloqué dans la machine photomaton',t:'Change le fond de tout le site',b:'Un vrai bon à utiliser avec Imran 💖',m:'Un mot caché d\'Imran, au hasard',x:'Un objet surprise que tu n\'as pas encore',o:'',r:'Affiché sous ton solde',u:'Leur version à eux, en fond et en boucle (enlève le mode silencieux 🔔)'};
 function shop(){songLoad();const b=$('shop');b.classList.remove('hide');document.body.style.overflow='hidden';const o=owned();
-let body='';if(scat=='w'){const W=bons(),M=JSON.parse(localStorage.vmots||'[]');
+let body='';if(scat=='w'){const W=bons(),M=JSON.parse(LS.vmots||'[]');
 body=`<div style="width:min(420px,94vw);margin:auto"><h2 class="rb">🎟️ Mes bons</h2>${W.length?W.map((x,i)=>`<div class="q" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:10px 12px;${x.u?'opacity:.55':''}"><span style="text-align:left">${x.n}<br><span class="small">${x.u?'Utilisé le '+x.u:'Acheté le '+x.t}</span></span>${x.u?'✅':`<button class="btn" style="margin:0;padding:8px 12px" onclick="useBon(${i})">Utiliser</button>`}</div>`).join(''):'<p class="small">Pas encore de bon.</p>'}
 ${M.length?'<h2 class="rb">💌 Mes mots secrets</h2>'+M.map(m=>`<div class="q" style="margin:6px 0;font-family:Caveat,cursive;font-size:1.3rem">${m}</div>`).join(''):''}
-${o.some(k=>k.startsWith('th_'))?`<h2 class="rb">🎨 Mon thème</h2><div class="chips">${['',...o.filter(k=>k.startsWith('th_'))].map(k=>`<button class="${(localStorage.vtheme||'')==k?'on':''}" onclick="localStorage.vtheme='${k}';themeApply();shop()">${k?SHOP[k].n:'Classique'}</button>`).join('')}</div>`:''}
-${o.some(k=>k.startsWith('ti_'))?`<h2 class="rb">🏆 Mon titre</h2><div class="chips">${['',...o.filter(k=>k.startsWith('ti_'))].map(k=>`<button class="${(localStorage.vtitle||'')==k?'on':''}" onclick="localStorage.vtitle='${k}';shop()">${k?SHOP[k].t:'Aucun'}</button>`).join('')}</div>`:''}
+${o.some(k=>k.startsWith('th_'))?`<h2 class="rb">🎨 Mon thème</h2><div class="chips">${['',...o.filter(k=>k.startsWith('th_'))].map(k=>`<button class="${(LS.vtheme||'')==k?'on':''}" onclick="LS.vtheme='${k}';themeApply();shop()">${k?SHOP[k].n:'Classique'}</button>`).join('')}</div>`:''}
+${o.some(k=>k.startsWith('ti_'))?`<h2 class="rb">🏆 Mon titre</h2><div class="chips">${['',...o.filter(k=>k.startsWith('ti_'))].map(k=>`<button class="${(LS.vtitle||'')==k?'on':''}" onclick="LS.vtitle='${k}';shop()">${k?SHOP[k].t:'Aucun'}</button>`).join('')}</div>`:''}
 ${hasMus()?`<h2 class="rb">🎵 Musique</h2><button class="btn" onclick="music(!(AU&&!AU.paused&&AU.src!=SIL));setTimeout(shop,300)">${AU&&!AU.paused&&AU.src!=SIL?'🔇 Couper':'🎶 Lancer'} la musique</button><p class="small">Si tu n'entends rien : enlève le mode silencieux 🔔</p>`:''}
 <p class="small" style="margin-top:14px">${EARN_TXT}</p></div>`}
-else body=(scat=='o'?`<p class="small" style="margin:8px">${+localStorage.vx2>Date.now()?'⚡ x2 actif':''} ${+localStorage.vfree?'🎟️ Tickets : '+localStorage.vfree:''}</p>`:'')+`<div class="sgrid">`+Object.entries(SHOP).filter(([k,v])=>v.s==scat).map(([k,v])=>{const has=v.s!='b'&&!v.rep&&o.includes(k);return `<button class="scard" onclick="openBuy('${k}')">${has?'<span class="sown">✓ À toi</span>':''}<div class="sprev">${sprev(k)}</div><div class="sname">${v.n}</div><span class="sprice"><i class="coinI"></i>${v.c}</span></button>`}).join('')+'</div>';
+else body=(scat=='o'?`<p class="small" style="margin:8px">${+LS.vx2>Date.now()?'⚡ x2 actif':''} ${+LS.vfree?'🎟️ Tickets : '+LS.vfree:''}</p>`:'')+`<div class="sgrid">`+Object.entries(SHOP).filter(([k,v])=>v.s==scat).map(([k,v])=>{const has=v.s!='b'&&!v.rep&&o.includes(k);return `<button class="scard" onclick="openBuy('${k}')">${has?'<span class="sown">✓ À toi</span>':''}<div class="sprev">${sprev(k)}</div><div class="sname">${v.n}</div><span class="sprice"><i class="coinI"></i>${v.c}</span></button>`}).join('')+'</div>';
 b.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 14px"><button class="btn w" style="margin:0;padding:6px 12px" onclick="closeShop()">←</button><h1 class="rb" style="margin:0;font-size:1.6rem">🛍️ Boutique</h1><span><span class="coinbox"></span> <button class="btn w" style="margin:0;padding:6px 10px" onclick="closeShop();inv()">🎒</button></span></div>
 <div class="stabs">${CATS.map(([c,n])=>`<button class="${c==scat?'on':''}" onclick="scat='${c}';shop();$('shop').scrollTo(0,0)">${n}</button>`).join('')}</div>${body}`;paintCoins();const t=b.querySelector('.stabs .on');t&&t.scrollIntoView({inline:'center',block:'nearest'})}
 function openBuy(k){const v=SHOP[k],o=owned(),has=v.s!='b'&&!v.rep&&o.includes(k),can=cred()>=v.c;const m=document.createElement('div');m.className='smod';m.onclick=e=>{if(e.target==m)m.remove()};
@@ -407,29 +420,37 @@ function confetti(x,y){for(let i=0;i<34;i++){const e=document.createElement('spa
 function doBuy(k,btn){const r=btn.getBoundingClientRect();const msg=buy(k);const m=btn.closest('.smod');confetti(r.left+r.width/2,r.top);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
 m.firstElementChild.innerHTML=`<div style="font-size:4rem;animation:pop .5s cubic-bezier(.3,1.6,.5,1)">🎉</div><h2 class="rb">${msg}</h2><div class="sprev">${sprev(k)}</div><button class="btn" onclick="this.closest('.smod').remove()">Trop bien 💖</button>`;shop()}
 function closeShop(){$('shop').classList.add('hide');$('shop').innerHTML='';document.body.style.overflow='';paintCoins()}
-function buy(k){const v=SHOP[k];if(cred()<v.c)return 'Pas assez 🪙';localStorage.vimc=cred()-v.c;
-let msg='Acheté 💖';if(k=='mot'){const seen=JSON.parse(localStorage.vmots||'[]'),pool=[...MOTS,...((C&&C.mots)||[]).map(m=>typeof m=='string'?m:m.t)].filter(m=>m&&!seen.includes(m));if(!pool.length){localStorage.vimc=cred()+v.c;msg='Tu as déjà tous les mots 💌 (remboursé)'}else{const m=pool[Math.floor(Math.random()*pool.length)];seen.push(m);localStorage.vmots=JSON.stringify(seen);msg='Nouveau mot secret 💌 (dans 🎒 Mes trucs)'}}
-else if(k=='mys'){const L=Object.keys(SHOP).filter(i=>['p','f','c','h','e','k','a'].includes(SHOP[i].s)&&!owned().includes(i));if(!L.length){localStorage.vimc=cred()+v.c+3;msg='Tu as déjà tout ! +3 Imcredits 🎁'}else{const w=L[Math.floor(Math.random()*L.length)],o=owned();o.push(w);localStorage.vown=JSON.stringify(o);msg='🎁 Surprise : '+SHOP[w].n+' !'}}
-else if(k=='x2'){localStorage.vx2=Math.max(Date.now(),+localStorage.vx2||0)+864e5;msg='⚡ x2 activé pour 24 h'}
-else if(k=='free'){localStorage.vfree=(+localStorage.vfree||0)+1;msg='🎟️ Ticket ajouté, utilisé à ta prochaine bande'}
-else if(v.s=='b'){const W=bons();W.push({k,n:v.n,t:new Date().toLocaleDateString('fr-FR')});localStorage.vbons=JSON.stringify(W)}else{const o=owned();o.push(k);localStorage.vown=JSON.stringify(o)}
-if(k=='mus_box'){music(1);msg='🎶 La chanson est à toi ! (enlève le mode silencieux 🔔)'}if(v.s=='t'){localStorage.vtheme=k;themeApply()}if(v.s=='r')localStorage.vtitle=k;if(v.s=='b')msg='Bon ajouté dans 🎒 Mes trucs 🎟️';return msg}
-async function useBon(i){const W=bons(),x=W[i];if(!x||x.u||!confirm(`Utiliser « ${x.n} » maintenant ? Imran sera prévenu 💌`))return;const d=new Date();x.u=d.toLocaleDateString('fr-FR');localStorage.vbons=JSON.stringify(W);
+function buy(k){const v=SHOP[k];if(cred()<v.c)return 'Pas assez 🪙';LS.vimc=cred()-v.c;
+let msg='Acheté 💖';if(k=='mot'){const seen=JSON.parse(LS.vmots||'[]'),pool=[...MOTS,...((C&&C.mots)||[]).map(m=>typeof m=='string'?m:m.t)].filter(m=>m&&!seen.includes(m));if(!pool.length){LS.vimc=cred()+v.c;msg='Tu as déjà tous les mots 💌 (remboursé)'}else{const m=pool[Math.floor(Math.random()*pool.length)];seen.push(m);LS.vmots=JSON.stringify(seen);msg='Nouveau mot secret 💌 (dans 🎒 Mes trucs)'}}
+else if(k=='mys'){const L=Object.keys(SHOP).filter(i=>['p','f','c','h','e','k','a'].includes(SHOP[i].s)&&!owned().includes(i));if(!L.length){LS.vimc=cred()+v.c+3;msg='Tu as déjà tout ! +3 Imcredits 🎁'}else{const w=L[Math.floor(Math.random()*L.length)],o=owned();o.push(w);LS.vown=JSON.stringify(o);msg='🎁 Surprise : '+SHOP[w].n+' !'}}
+else if(k=='x2'){LS.vx2=Math.max(Date.now(),+LS.vx2||0)+864e5;msg='⚡ x2 activé pour 24 h'}
+else if(k=='free'){LS.vfree=(+LS.vfree||0)+1;msg='🎟️ Ticket ajouté, utilisé à ta prochaine bande'}
+else if(v.s=='b'){const W=bons();W.push({k,n:v.n,t:new Date().toLocaleDateString('fr-FR')});LS.vbons=JSON.stringify(W)}else{const o=owned();o.push(k);LS.vown=JSON.stringify(o)}
+if(k=='mus_box'){music(1);msg='🎶 La chanson est à toi ! (enlève le mode silencieux 🔔)'}if(v.s=='t'){LS.vtheme=k;themeApply()}if(v.s=='r')LS.vtitle=k;if(v.s=='b')msg='Bon ajouté dans 🎒 Mes trucs 🎟️';return msg}
+async function useBon(i){const W=bons(),x=W[i];if(!x||x.u||!confirm(`Utiliser « ${x.n} » maintenant ? Imran sera prévenu 💌`))return;const d=new Date();x.u=d.toLocaleDateString('fr-FR');LS.vbons=JSON.stringify(W);
 const e={id:'bon'+d.getTime().toString(36),date:d.toISOString().slice(0,10),emoji:'🎟️',title:'Ava a utilisé : '+x.n,text:''};
-try{await fetch(EVF,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.745379795':await evEnc(e)})});const p=JSON.parse(localStorage.vevp||'[]');p.push(e);localStorage.vevp=JSON.stringify(p.slice(-20));try{drawTL()}catch(_){}}catch(_){}
+try{await fetch(EVF,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.745379795':await evEnc(e)})});const p=JSON.parse(LS.vevp||'[]');p.push(e);LS.vevp=JSON.stringify(p.slice(-20));try{drawTL()}catch(_){}}catch(_){}
 shop();alert('Bon utilisé ✅ Imran va le voir dans Notre histoire 💌')}
 
-function renameP(){const p=JSON.parse(localStorage.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);localStorage.vpony=JSON.stringify(p);drawPet()}}
+function renameP(){const p=JSON.parse(LS.vpony);const n=prompt('Son nouveau prénom ?',p.n);if(n&&n.trim()){p.n=n.trim().slice(0,30);LS.vpony=JSON.stringify(p);drawPet()}}
 function goPet(){['quiz','hatch','app'].forEach(x=>$(x).classList.add('hide'));$('pet').classList.remove('hide');scrollTo(0,0);drawPet()}
 function goHub(){$('pet').classList.add('hide');$('app').classList.remove('hide');if(!$('loves').innerHTML)show0();scrollTo(0,0)}
 function drawPet(){const p=load();const v=Object.values(p.s),m=Math.min(...v),avg=v.reduce((a,b)=>a+b)/5;const days=Math.floor((Date.now()-p.born)/864e5);
 $('ptitle').textContent=p.n+' 🦄';const mood=m<15?'triste':p.s.sommeil<25?'fatigue':avg>70?'heureux':'ok';$('pimg').innerHTML=ponySVG(mood,p.s.proprete<30,p.look);
-const low=Object.entries(p.s).sort((a,b)=>a[1]-b[1])[0][0];const msg={faim:'J\'ai un petit creux… 🍓',sommeil:'Je baille… dodo ? 😴',joie:'Un câlin, s\'il te plaît 🥺',proprete:'Je suis toute sale 🫧',jeu:'On joue ? 🎀'};
-$('mood').textContent=avg>85?'Je suis trop heureuse 💖 ('+days+' j avec toi)':msg[low];
+const low=Object.entries(p.s).sort((a,b)=>a[1]-b[1])[0][0];const msg={faim:'J\'ai un petit creux… 🍓',sommeil:'Je baille… dodo ? 😴',joie:'Un câlin, s\'il te plaît 🥺',proprete:'Je suis '+(IMR?'tout sale':'toute sale')+' 🫧',jeu:'On joue ? 🎀'};
+$('mood').textContent=avg>85?'Je suis trop '+(IMR?'heureux':'heureuse')+' 💖 ('+days+' j avec toi)':msg[low];
 $('stats').innerHTML=Object.entries(ST).map(([k,[l]])=>{const x=Math.round(p.s[k]);return `<div class="st"><span>${l}</span><div class="bar"><i class="${x<25?'low':''}" style="width:${x}%"></i></div><span>${x}</span></div>`}).join('')}
 function act(k){const p=load();p.s[k]=Math.min(100,p.s[k]+30);if(k=='jeu'){p.s.faim=Math.max(0,p.s.faim-5);p.s.proprete=Math.max(0,p.s.proprete-5)}if(k=='faim')p.s.proprete=Math.max(0,p.s.proprete-3);
-localStorage.vpony=JSON.stringify(p);drawPet();const i=$('pimg').firstChild;i.classList.add('bounce')}
+LS.vpony=JSON.stringify(p);drawPet();const i=$('pimg').firstChild;i.classList.add('bounce')}
 setInterval(()=>{if(!$('pet').classList.contains('hide'))drawPet()},60000);
+const BUNNY='<g transform="translate(2 152) scale(.95)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -9;0 0;0 0" keyTimes="0;.55;.7;.85;1" dur="3.2s" repeatCount="indefinite"/>'+
+'<ellipse cx="34" cy="66" rx="26" ry="6" fill="#0001"/>'+
+'<g><animateTransform attributeName="transform" type="rotate" values="0 26 26;0 26 26;-12 26 26;0 26 26" keyTimes="0;.8;.88;1" dur="2.6s" repeatCount="indefinite"/><ellipse cx="24" cy="12" rx="6.5" ry="17" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><ellipse cx="24" cy="13" rx="3" ry="12" fill="#ffc6de"/></g>'+
+'<g><animateTransform attributeName="transform" type="rotate" values="0 40 26;0 40 26;14 40 26;0 40 26" keyTimes="0;.3;.38;1" dur="2.6s" repeatCount="indefinite"/><ellipse cx="40" cy="12" rx="6.5" ry="17" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><ellipse cx="40" cy="13" rx="3" ry="12" fill="#ffc6de"/></g>'+
+'<ellipse cx="38" cy="52" rx="24" ry="17" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><circle cx="60" cy="54" r="6" fill="#fff" stroke="#e7d6ee" stroke-width="2"/>'+
+'<circle cx="32" cy="34" r="16" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><circle cx="26" cy="33" r="3" fill="#3b1f4a"/><circle cx="38" cy="33" r="3" fill="#3b1f4a"/><circle cx="27" cy="32" r="1" fill="#fff"/><circle cx="39" cy="32" r="1" fill="#fff"/>'+
+'<path d="M30 38 l2 2 l2 -2z" fill="#ff8fb8"/><circle cx="21" cy="39" r="3" fill="#ffc6de" opacity=".8"/><circle cx="43" cy="39" r="3" fill="#ffc6de" opacity=".8"/>'+
+'<ellipse cx="26" cy="66" rx="7" ry="4" fill="#fff" stroke="#e7d6ee" stroke-width="2"/><ellipse cx="46" cy="66" rx="7" ry="4" fill="#fff" stroke="#e7d6ee" stroke-width="2"/></g></g>';
 function ponySVG(m,dirty,L){L=L||{};const B=L.body||'#ffb3d9',LG=L.legs||'#ff9ec8',MN=L.mane||'#e0457b';const eye=m=='fatigue'?'<path d="M128 92 q8 6 16 0" stroke="#3b1f4a" stroke-width="4" fill="none"/>':'<ellipse cx="136" cy="92" rx="9" ry="12" fill="#3b1f4a"/><circle cx="139" cy="87" r="4" fill="#fff"/>';
 const mouth=m=='triste'?'<path d="M150 124 q-8 -7 -16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>':'<path d="M134 120 q8 8 16 0" stroke="#3b1f4a" stroke-width="3" fill="none"/>';
 const mud=dirty?'<circle cx="80" cy="150" r="9" fill="#a1785c" opacity=".7"/><circle cx="105" cy="165" r="6" fill="#a1785c" opacity=".7"/><circle cx="150" cy="105" r="5" fill="#a1785c" opacity=".7"/>':'';
@@ -441,7 +462,7 @@ return `<svg class="pony" viewBox="0 0 230 230"><ellipse cx="115" cy="212" rx="7
 <ellipse cx="140" cy="100" rx="45" ry="42" fill="${B}"/><path d="M118 62 l-6 -24 l18 18z" fill="${B}"/>
 
 <g fill="${MN}"><circle cx="120" cy="62" r="16"/><circle cx="142" cy="55" r="15"/><circle cx="163" cy="62" r="12"/><circle cx="102" cy="76" r="16"/><circle cx="92" cy="98" r="15"/><circle cx="96" cy="120" r="14"/><circle cx="104" cy="140" r="11"/></g>
-${L.horn?`<g><path d="M150 60 l14 -44 l6 46z" fill="#fff3a8" stroke="#e0b84a" stroke-width="2.5" stroke-linejoin="round"/><path d="M156 46 l9 3 M159 34 l8 3" stroke="#e0b84a" stroke-width="2"/></g>`:''}${eye}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}${L.pet?`<text x="20" y="262" font-size="46">${L.pet}</text>`:''}</svg>`}
+${L.horn?`<g><path d="M150 60 l14 -44 l6 46z" fill="#fff3a8" stroke="#e0b84a" stroke-width="2.5" stroke-linejoin="round"/><path d="M156 46 l9 3 M159 34 l8 3" stroke="#e0b84a" stroke-width="2"/></g>`:''}${eye}${ACC[L.acc]||''}<ellipse cx="160" cy="108" rx="7" ry="4" fill="#ff9ec8"/>${mouth}${mud}${z}${L.pet=='🐰'?BUNNY:L.pet?`<text x="8" y="222" font-size="40">${L.pet}</text>`:''}</svg>`}
 
 // ================= V2 : jeux qui rapportent + cosmétiques =================
 let GT=[];function gclear(){GT.forEach(t=>{clearInterval(t);clearTimeout(t)});GT=[]}
@@ -449,7 +470,7 @@ Object.assign(GN,{coeurs:'💖 Attrape-cœurs',rythme:'🎵 Rythme',taquin:'🧩
 const GI={pommes:['🍎','Attrape les pommes',"Glisse le doigt, attrape-en un max"],nuages:['☁️','Saute les nuages','Tape pour sauter'],cache:['🌳','Cache-cache','Trouve-la en 2 essais'],memo:['🃏','Memory','Retrouve les 6 paires'],
 coeurs:['💖','Attrape-cœurs','30 s pour taper les cœurs'],rythme:['🎵','Rythme','Tape au bon moment'],taquin:['🧩','Puzzle glissant','Reconstitue ta ponette'],mots:['🔤','Mots mêlés','5 mots cachés en 90 s'],quiz:['🧠','Quiz express','8 questions, 10 s chacune']};
 const NEW={coeurs:1,rythme:1,taquin:1,mots:1,quiz:1};
-function games(){gclear();const g=$('gm');g.classList.remove('hide');const t=dayT(),x2=+localStorage.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;
+function games(){gclear();const g=$('gm');g.classList.remove('hide');const t=dayT(),x2=+LS.vx2>Date.now(),cap=x2?CAP*2:CAP,gc=x2?GCAP*2:GCAP;
 g.innerHTML=`<div class="ghead"><button class="btn w" onclick="closeG()">←</button><h1 class="rb">Les jeux 🎮</h1><span class="coinbox">${coinHTML()}</span></div>
 <div class="gday"><div><b>Gagné aujourd'hui</b><span>${t.n} / ${cap} 🪙${x2?' ⚡':''}</span></div><div class="bar"><i style="width:${Math.min(100,t.n/cap*100)}%"></i></div><span class="small">Chaque jeu : 🥉 +2 · 🥈 +4 · 🥇 +6 (max ${gc}/jeu/jour)</span></div>
 <div class="ggames">${Object.keys(GI).map(k=>{const[e,n,d]=GI[k],got=t.g[k]||0,full=got>=gc;return `<button class="gcardx${full?' full':''}" onclick="G_${k}()">${NEW[k]?'<span class="gnew">Nouveau</span>':''}<span class="ge">${e}</span><b>${n}</b><span class="gd">${d}</span><span class="gr">${full?'✓ Max du jour':'+'+got+' / '+gc+' 🪙'}</span><span class="gb">🏆 ${best(k)}</span></button>`}).join('')}</div>
@@ -485,7 +506,7 @@ if(fbt>0){fbt--;x.font='700 26px Fredoka';x.fillStyle='#5b2a6e';x.fillText(fb,18
 $('ghud').textContent=`🎵 ${sc} pts · combo ${combo}`;const last=N[N.length-1];if(t>last.t+40){c.dead=1;endG('rythme',sc,sc+' points 🎵');return}requestAnimationFrame(f)})()};
 
 // 🧩 Puzzle glissant 3x3 avec l'image de sa ponette
-window.G_taquin=function(){gclear();const p=JSON.parse(localStorage.vpony||'{}');const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));
+window.G_taquin=function(){gclear();const p=JSON.parse(LS.vpony||'{}');const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ponySVG('heureux',false,p.look).replace('<svg class="pony"','<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230"'));
 let A=[0,1,2,3,4,5,6,7,8],e=8,prev=-1,mv=0;const nb=i=>[i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].filter(j=>j>=0&&j<9);
 for(let k=0;k<80||A.every((v,i)=>v==i);k++){const o=nb(e).filter(j=>j!=prev);const j=o[(Math.random()*o.length)|0];[A[e],A[j]]=[A[j],A[e]];prev=e;e=j}
 const b=ghud();const draw=()=>{b.innerHTML=`<div class="tq nofx">${A.map((v,i)=>v==8?`<div class="tile empty"></div>`:`<button class="tile" data-i="${i}" style="background-image:url('${url}');background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%"><small>${v+1}</small></button>`).join('')}</div><p class="small">Tape une case à côté du trou pour la glisser</p><details class="small"><summary>👀 Voir le modèle</summary><img src="${url}" style="width:120px"></details>`;
@@ -535,12 +556,12 @@ th_bonbon:{s:'t',n:'Barbe à papa 🍬',c:10,bg:'linear-gradient(170deg,#ffe6f3,
 LEGS['#a8f0d8']='#7fe0b0';
 for(const k in ROOM)SHOP[k]={s:'h',n:ROOM[k][0],c:k=='room_espace'?16:12};for(const k in FXS)SHOP[k]={s:'e',n:FXS[k][0],c:10};for(const k in PFR)SHOP[k]={s:'k',n:PFR[k][0],c:k=='pf_arc'?14:9};for(const k in ACCENT)SHOP[k]={s:'a',n:ACCENT[k][0],c:8};
 Object.assign(SDESC,{h:'Le décor derrière ta ponette',e:'Les petites choses qui tombent sur le site et qui sortent quand tu tapes',k:'Un cadre autour de ta ponette',a:'La couleur des boutons du site'});
-const _sprev=sprev;sprev=function(k){const v=SHOP[k];if(!v)return '';const L=(JSON.parse(localStorage.vpony||'{}').look)||{};
+const _sprev=sprev;sprev=function(k){const v=SHOP[k];if(!v)return '';const L=(JSON.parse(LS.vpony||'{}').look)||{};
 if(v.s=='h')return roomHTML(k,ponySVG('heureux',false,L),'100%');if(v.s=='e')return `<div style="font-size:2.2rem;display:grid;grid-template-columns:1fr 1fr;gap:2px;transform:rotate(-6deg)">${FXS[k][1].map(e=>`<span>${e}</span>`).join('')}</div>`;
 if(v.s=='k')return `<div style="width:72%;aspect-ratio:1;border-radius:50%;border:${PFR[k][1]};box-shadow:${PFR[k][2]};background:#fff;overflow:hidden">${ponySVG('heureux',false,L)}</div>`;
 if(v.s=='a'){const[,a,b]=ACCENT[k];return `<div style="text-align:center"><span style="display:inline-block;padding:10px 18px;border-radius:99px;color:#fff;font:700 1rem Fredoka;background:linear-gradient(90deg,${a},${b});box-shadow:0 6px 14px ${a}66">Bouton</span></div>`}return _sprev(k)};
 function roomHTML(k,inner,w){const R=ROOM[k];if(!R)return inner;return `<div class="room" style="width:${w};background:${R[1]}"><span class="rdeco">${R[2].split(' ').map(e=>`<i>${e}</i>`).join('')}</span>${inner}</div>`}
-function eq(){let L={};try{L=JSON.parse(localStorage.vpony||'{}').look||{}}catch(e){}return{room:localStorage.vroom||'',fx:localStorage.vfx||'',pf:localStorage.vpframe||'',ac:localStorage.vaccent||'',L}}
+function eq(){let L={};try{L=JSON.parse(LS.vpony||'{}').look||{}}catch(e){}return{room:LS.vroom||'',fx:LS.vfx||'',pf:LS.vpframe||'',ac:LS.vaccent||'',L}}
 function cosApply(){const E=eq();let st=$('accst');if(!st){st=document.createElement('style');st.id='accst';document.head.appendChild(st)}const A=ACCENT[E.ac];
 st.textContent=A?`.btn:not(.w),.stabs button.on,.bar i,.sprice+.btn{background:linear-gradient(90deg,${A[1]},${A[2]})!important;box-shadow:0 6px 16px ${A[1]}66}.btn.w{color:${A[2]}}`:'';
 const P=FXS[E.fx]?FXS[E.fx][1]:null;window.FXP=P;const cur=document.body.dataset.fx||'';if(cur!=E.fx){document.body.dataset.fx=E.fx;const F=[...document.querySelectorAll('.fx')];const src=P||['💖','✨','🌈','⭐','🦄','💜'];F.forEach((f,i)=>f.textContent=src[i%src.length])}}
@@ -559,23 +580,23 @@ if(icat=='acc'){const A=['aucun',...Object.keys(ACC).filter(a=>!SHOP['acc_'+a]||
 if(icat=='pet'){const P=o.filter(i=>i.startsWith('pet_'));body=P.length?ch([['','❌ Aucun'],...P.map(i=>[SHOP[i].pet,SHOP[i].n])],L.pet||'','iPet'):none('c')}
 const simple=(pre,cat,key,fn)=>{const P=o.filter(i=>i.startsWith(pre));return P.length?ch([['','❌ Aucun'],...P.map(i=>[i,SHOP[i].n])],key,fn):none(cat)};
 if(icat=='room')body=simple('room_','h',E.room,'iRoom');if(icat=='pf')body=simple('pf_','k',E.pf,'iPf');if(icat=='fx')body=simple('fx_','e',E.fx,'iFx');if(icat=='ac')body=simple('ac_','a',E.ac,'iAc');
-if(icat=='th')body=simple('th_','t',localStorage.vtheme||'','iTh');if(icat=='ti')body=o.some(i=>i.startsWith('ti_'))?ch([['','❌ Aucun'],...o.filter(i=>i.startsWith('ti_')).map(i=>[i,SHOP[i].t])],localStorage.vtitle||'','iTi'):none('r');
-const p=JSON.parse(localStorage.vpony||'{}');const fr=PFR[E.pf];
+if(icat=='th')body=simple('th_','t',LS.vtheme||'','iTh');if(icat=='ti')body=o.some(i=>i.startsWith('ti_'))?ch([['','❌ Aucun'],...o.filter(i=>i.startsWith('ti_')).map(i=>[i,SHOP[i].t])],LS.vtitle||'','iTi'):none('r');
+const p=JSON.parse(LS.vpony||'{}');const fr=PFR[E.pf];
 b.innerHTML=`<div class="ghead"><button class="btn w" onclick="closeInv()">←</button><h1 class="rb">Mes affaires 🎒</h1><span class="coinbox">${coinHTML()}</span></div>
-<div class="ipv"><div class="ipf" style="${fr?`border:${fr[1]};box-shadow:${fr[2]};border-radius:50%`:''}">${roomHTML(E.room,ponySVG('heureux',false,L),'100%')}</div><div class="iname">${p.n||'Ta ponette'} ${localStorage.vtitle&&SHOP[localStorage.vtitle]?'· '+SHOP[localStorage.vtitle].t:''}</div></div>
+<div class="ipv"><div class="ipf" style="${fr?`border:${fr[1]};box-shadow:${fr[2]};border-radius:50%`:''}">${roomHTML(E.room,ponySVG('heureux',false,L),'100%')}</div><div class="iname">${p.n||'Ta ponette'} ${LS.vtitle&&SHOP[LS.vtitle]?'· '+SHOP[LS.vtitle].t:''}</div></div>
 <div class="stabs">${Object.entries(T).map(([k,n])=>`<button class="${k==icat?'on':''}" onclick="icat='${k}';inv()">${n}</button>`).join('')}</div><div class="ibody">${body}</div>
 <div style="text-align:center"><button class="btn" onclick="closeInv();shop()">🛍️ Boutique</button> <button class="btn w" onclick="closeInv();games()">🎮 Gagner des Imcredits</button></div>`;cosApply();const t=b.querySelector('.stabs .on');t&&t.scrollIntoView({inline:'center',block:'nearest'})}
 function closeInv(){const b=$('inv');if(b){b.classList.add('hide');b.innerHTML=''}document.body.style.overflow='';if($('pet')&&!$('pet').classList.contains('hide'))drawPet();paintCoins()}
-function sl(k,v){const p=JSON.parse(localStorage.vpony);p.look=p.look||{};if(v===''||v==null)delete p.look[k];else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];localStorage.vpony=JSON.stringify(p);inv()}
+function sl(k,v){const p=JSON.parse(LS.vpony);p.look=p.look||{};if(v===''||v==null)delete p.look[k];else p.look[k]=v;if(k=='body')p.look.legs=LEGS[v];LS.vpony=JSON.stringify(p);inv()}
 function iBody(v){sl('body',v)}function iMane(v){sl('mane',v)}function iAcc(v){sl('acc',v=='aucun'?'':v)}function iPet(v){sl('pet',v)}
-function iOpt(v){const p=JSON.parse(localStorage.vpony);const L=p.look=p.look||{};if(v=='h')L.horn=L.horn?0:1;else{const w=v=='w1'?1:2;L.wings=L.wings==w?0:w}localStorage.vpony=JSON.stringify(p);inv()}
-function iSet(key,v){if(v)localStorage[key]=v;else localStorage.removeItem(key);inv()}
-function iRoom(v){iSet('vroom',v)}function iPf(v){iSet('vpframe',v)}function iFx(v){iSet('vfx',v)}function iAc(v){iSet('vaccent',v)}function iTh(v){localStorage.vtheme=v;themeApply();inv()}function iTi(v){localStorage.vtitle=v;inv()}
+function iOpt(v){const p=JSON.parse(LS.vpony);const L=p.look=p.look||{};if(v=='h')L.horn=L.horn?0:1;else{const w=v=='w1'?1:2;L.wings=L.wings==w?0:w}LS.vpony=JSON.stringify(p);inv()}
+function iSet(key,v){if(v)LS[key]=v;else LS.removeItem(key);inv()}
+function iRoom(v){iSet('vroom',v)}function iPf(v){iSet('vpframe',v)}function iFx(v){iSet('vfx',v)}function iAc(v){iSet('vaccent',v)}function iTh(v){LS.vtheme=v;themeApply();inv()}function iTi(v){LS.vtitle=v;inv()}
 // auto-équiper à l'achat pour les nouveaux types
-const _buy=buy;buy=function(k){const v=SHOP[k],before=cred();const m=_buy(k);if(cred()<before&&v){if(v.s=='h')localStorage.vroom=k;if(v.s=='e')localStorage.vfx=k;if(v.s=='k')localStorage.vpframe=k;if(v.s=='a')localStorage.vaccent=k;cosApply()}return m.replace('Acheté 💖',v&&'heka'.includes(v.s)?'À toi 💖 (déjà mis, change dans 🎒)':'Acheté 💖')};
+const _buy=buy;buy=function(k){const v=SHOP[k],before=cred();const m=_buy(k);if(cred()<before&&v){if(v.s=='h')LS.vroom=k;if(v.s=='e')LS.vfx=k;if(v.s=='k')LS.vpframe=k;if(v.s=='a')LS.vaccent=k;cosApply()}return m.replace('Acheté 💖',v&&'heka'.includes(v.s)?'À toi 💖 (déjà mis, change dans 🎒)':'Acheté 💖')};
 try{cosApply()}catch(e){}
 
-try{if(localStorage.vcode){$('pw').value=localStorage.vcode;go()}}catch(e){}
+if(!PROF)pickProf();else{try{if(LS.vcode){$('pw').value=LS.vcode;go()}}catch(e){}}
 </script><script>
 (function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const E=['💖','✨','💜','🌸','⭐'];
